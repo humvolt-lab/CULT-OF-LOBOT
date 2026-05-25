@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>◈ CULT OF LOBOT</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Unbounded:wght@200;400;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+html,body{
+  background:#020408;
+  width:100%;height:100%;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:none;
+  -webkit-user-select:none;user-select:none;
+  font-family:'Share Tech Mono',monospace;
+}
+
+#init{
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#020408;gap:0;
+}
+#init-canvas{position:absolute;inset:0;opacity:0.18;}
+
+.init-wordmark{
+  position:relative;z-index:2;
+  font-family:'Unbounded',sans-serif;
+  font-weight:700;
+  font-size:clamp(44px,12vw,88px);
+  line-height:0.92;
+  letter-spacing:-1px;
+  text-align:center;
+  background:linear-gradient(160deg,#00e5cc 0%,#00b89c 22%,#ff6b35 55%,#ffb347 78%,#00e5cc 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 50px rgba(0,229,204,0.35));
+}
+.init-sub{
+  position:relative;z-index:2;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:8px;
+  color:#0d3330;margin-top:14px;margin-bottom:38px;
+  text-transform:uppercase;
+}
+#init-btn{
+  position:relative;z-index:2;
+  background:transparent;
+  border:none;
+  color:#1a5a50;
+  font-family:'Share Tech Mono',monospace;
+  font-size:18px;letter-spacing:6px;
+  text-transform:uppercase;
+  cursor:pointer;
+  padding:16px 0;
+  width:220px;
+  text-align:center;
+  transition:color .15s, outline-color .15s;
+  outline:1px solid #0d3330;
+}
+#init-btn:hover{color:#00e5cc;outline-color:#00e5cc;}
+#init-btn:active{transform:translate(1px,1px);}
+
+#tempo-select{
+  position:relative;z-index:2;
+  display:flex;gap:6px;margin-bottom:22px;
+}
+.tempo-btn{
+  background:transparent;
+  border:none;
+  outline:1px solid #0d3330;
+  color:#1a5a50;
+  font-family:'Share Tech Mono',monospace;
+  font-size:16px;letter-spacing:3px;
+  text-transform:uppercase;
+  cursor:pointer;
+  padding:8px 0;
+  width:52px;
+  text-align:center;
+  transition:color .12s, outline-color .12s;
+}
+.tempo-btn:hover{color:#00e5cc;outline-color:#00e5cc;}
+.tempo-btn.active{color:#ff6b35;outline-color:#ff6b35;}
+
+#main{
+  position:fixed;inset:0;
+  display:none;
+}
+
+#xy{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  touch-action:none;
+  cursor:crosshair;
+  image-rendering:pixelated;
+}
+
+#hud{
+  position:absolute;inset:0;
+  pointer-events:none;
+  transition:opacity 1.4s ease;
+}
+#hud.hidden{opacity:0;}
+
+.hud-corner{
+  position:absolute;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:3px;
+  color:rgba(0,200,170,0.22);
+  text-transform:uppercase;
+  line-height:1.5;
+}
+.hud-tl{top:14px;left:14px;}
+.hud-tr{top:14px;right:14px;text-align:right;}
+.hud-bl{bottom:18px;left:14px;}
+.hud-br{bottom:18px;right:14px;text-align:right;}
+
+#step-bar{
+  position:absolute;top:0;left:0;right:0;height:3px;
+  display:flex;gap:1px;padding:0 1px;
+}
+.step-pip{flex:1;background:#050c0a;transition:background .04s;}
+.step-pip.on{background:#00e5cc;}
+
+#xy-cursor{
+  position:absolute;inset:0;pointer-events:none;
+  overflow:hidden;
+}
+#xy-hline,#xy-vline{
+  position:absolute;
+  background:rgba(0,200,170,0.10);
+  transition:none;
+}
+#xy-hline{height:1px;left:0;right:0;}
+#xy-vline{width:1px;top:0;bottom:0;}
+
+.touch-ring{
+  position:absolute;
+  border-radius:50%;
+  border:2px solid rgba(0,229,204,0.7);
+  pointer-events:none;
+  animation:ring-out 0.55s ease-out forwards;
+  transform:translate(-50%,-50%) scale(0);
+}
+@keyframes ring-out{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(4.5);opacity:0;}
+}
+
+/* ── QUADRANT OVERLAY ── */
+#xy-overlay{
+  position:absolute;inset:0;
+  pointer-events:none;
+  z-index:10;
+}
+.q-label{
+  position:absolute;
+  width:44%;
+  font-family:'Share Tech Mono',monospace;
+  text-transform:uppercase;
+  line-height:1.5;
+  pointer-events:none;
+  text-align:center;
+  transform:translate(-50%,-50%);
+}
+.q-desc{
+  font-size:14px;letter-spacing:3px;
+  color:rgba(0,200,170,0.68);
+  transition:color 0.4s ease;
+}
+.q-tl{top:25%;left:25%;}
+.q-tr{top:25%;left:75%;}
+.q-bl{top:75%;left:25%;}
+.q-br{top:75%;left:75%;}
+
+#tap-legend{
+  position:absolute;
+  bottom:4%;left:50%;
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;
+  gap:4px;align-items:center;
+}
+.tap-leg-row{
+  display:flex;align-items:center;gap:14px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:20px;letter-spacing:2px;
+  text-transform:uppercase;white-space:nowrap;
+}
+.tap-leg-dots{
+  color:rgba(0,229,204,0.80);letter-spacing:2px;
+  min-width:80px;font-size:14px;text-align:right;
+}
+.tap-leg-label{color:rgba(0,200,170,0.45);min-width:180px;}
+
+/* ── MODE BANNER — shows current XY mode, pulses on double-tap ── */
+#mode-banner{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  text-align:center;
+  z-index:40;
+  opacity:0;
+  transition:opacity 0.08s ease;
+}
+#mode-banner.visible{opacity:1;}
+#mode-banner.fade-out{opacity:0;transition:opacity 0.6s ease;}
+#mode-name{
+  font-family:'Unbounded',sans-serif;
+  font-weight:700;
+  font-size:clamp(28px,7vw,58px);
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:#00e5cc;
+  text-shadow:0 0 30px rgba(0,229,204,0.9),0 0 80px rgba(0,229,204,0.4);
+  line-height:1;
+}
+#mode-axes{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  letter-spacing:5px;
+  color:rgba(0,200,170,0.55);
+  margin-top:8px;
+  text-transform:uppercase;
+}
+
+@keyframes ritual-flash{
+  0%,100%{opacity:1;}50%{opacity:0.25;}
+}
+.step-pip.ritual-active{animation:ritual-flash 0.20s ease infinite;}
+
+/* ── VOICE CYCLE BUTTONS ── */
+.voice-cycle-btn{
+  position:absolute;
+  z-index:45;
+  background:transparent;
+  border:none;
+  outline:1px solid rgba(0,200,170,0.25);
+  padding:8px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  -webkit-tap-highlight-color:transparent;
+  transition:outline-color 0.12s ease, background 0.12s ease;
+  border-radius:2px;
+}
+.voice-cycle-btn:active,
+.voice-cycle-btn.flash{
+  outline-color:#00e5cc;
+  background:rgba(0,229,204,0.12);
+}
+.voice-cycle-btn svg{
+  display:block;
+}
+.voice-cycle-btn .btn-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:rgba(0,200,170,0.40);
+  transition:color 0.12s ease;
+  white-space:nowrap;
+  max-width:72px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-align:center;
+}
+.voice-cycle-btn.flash .btn-label{ color:#00e5cc; }
+#btn-kit{  top:14px;    left:14px;  z-index:55; }
+#btn-bass{ bottom:14px; left:14px;  z-index:55; }
+#btn-lead{ top:14px;    right:14px; z-index:55; }
+
+/* ── LOCK BUTTON ── */
+#btn-lock{
+  position:absolute;
+  bottom:14px; right:14px;
+  z-index:55;
+  background:transparent;
+  border:none;
+  outline:1px solid rgba(0,200,170,0.25);
+  padding:8px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  border-radius:2px;
+  -webkit-tap-highlight-color:transparent;
+  transition:outline-color 0.18s ease, background 0.18s ease;
+}
+#btn-lock.active{
+  outline-color:#ff6b35;
+  background:rgba(255,107,53,0.12);
+}
+#btn-lock.active #lock-sym{ color:#ff6b35; }
+#btn-lock.active #lock-lbl{ color:#ff6b35; }
+#btn-lock.resolving{ outline-color:#ffb347; background:rgba(255,179,71,0.15); }
+#lock-sym{
+  font-size:22px;
+  color:rgba(0,200,170,0.70);
+  line-height:1;
+  transition:color 0.18s ease;
+}
+#lock-lbl{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:rgba(0,200,170,0.40);
+  transition:color 0.18s ease;
+}
+
+/* ── DOUBLE TAP INSTRUCTION ── */
+#dbl-tap-hint{
+  position:absolute;
+  bottom:14px; left:50%;
+  transform:translateX(-50%);
+  z-index:55;
+  pointer-events:none;
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:rgba(0,200,170,0.28);
+  white-space:nowrap;
+  text-align:center;
+}
+
+/* ── BPM CENTER ── */
+#hud-bpm-center{
+  position:absolute;
+  top:14px; left:50%;
+  transform:translateX(-50%);
+  z-index:55;
+  pointer-events:none;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:rgba(0,200,170,0.22);
+}
+</style>
+</head>
+<body>
+
+<div id="init">
+  <canvas id="init-canvas"></canvas>
+  <div class="init-wordmark">CULT<br>OF<br>LOBOT</div>
+  <div class="init-sub">transmission device</div>
+  <div id="tempo-select">
+    <button class="tempo-btn" data-bpm="84">84</button>
+    <button class="tempo-btn" data-bpm="92">92</button>
+    <button class="tempo-btn active" data-bpm="98">98</button>
+    <button class="tempo-btn" data-bpm="104">104</button>
+    <button class="tempo-btn" data-bpm="112">112</button>
+  </div>
+  <button id="init-btn">[ INITIATE ]</button>
+</div>
+
+<div id="main">
+  <canvas id="xy"></canvas>
+  <div id="xy-cursor">
+    <div id="xy-hline"></div>
+    <div id="xy-vline"></div>
+  </div>
+
+  <!-- Kit cycle button — top left -->
+  <button class="voice-cycle-btn" id="btn-kit" title="Cycle drum kit">
+    <div id="sym-kit" style="font-size:22px;color:rgba(0,200,170,0.70);line-height:1;">◉</div>
+    <div class="btn-label" id="lbl-kit">808 SNAP</div>
+  </button>
+
+  <!-- Voice cycle buttons -->
+  <button class="voice-cycle-btn" id="btn-bass" title="Cycle bass voice">
+    <svg id="svg-bass" width="48" height="24" viewBox="0 0 48 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline id="wave-bass" points="" stroke="#00e5cc" stroke-width="1.5" fill="none" opacity="0.7"/>
+    </svg>
+    <div class="btn-label" id="lbl-bass">WAH BASS</div>
+  </button>
+  <button class="voice-cycle-btn" id="btn-lead" title="Cycle lead voice">
+    <svg id="svg-lead" width="48" height="24" viewBox="0 0 48 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline id="wave-lead" points="" stroke="#ff6b35" stroke-width="1.5" fill="none" opacity="0.7"/>
+    </svg>
+    <div class="btn-label" id="lbl-lead">COS BELL</div>
+  </button>
+
+  <!-- Lock button — bottom right -->
+  <button id="btn-lock" title="Lock groove">
+    <div id="lock-sym">⊙</div>
+    <div id="lock-lbl">LOCK</div>
+  </button>
+
+  <!-- Double tap instruction -->
+  <div id="dbl-tap-hint">double tap · next surface</div>
+
+  <!-- BPM center top -->
+  <div id="hud-bpm-center">98 BPM</div>
+
+  <div id="xy-overlay">
+    <div class="q-label q-tl" id="ql-tl"><div class="q-desc"></div></div>
+    <div class="q-label q-tr" id="ql-tr"><div class="q-desc"></div></div>
+    <div class="q-label q-bl" id="ql-bl"><div class="q-desc"></div></div>
+    <div class="q-label q-br" id="ql-br"><div class="q-desc"></div></div>
+  </div>
+
+  <!-- Mode indicator — shows current XY mode, flashes on double-tap -->
+  <div id="mode-banner">
+    <div id="mode-name">MASTER</div>
+    <div id="mode-axes"></div>
+  </div>
+
+  <div id="hud">
+    <div id="step-bar"></div>
+    <div class="hud-corner hud-tr">
+      <div id="hud-scale">DORIAN</div>
+      <div id="hud-root">G</div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════════════
+// CULT OF LOBOT — SONIC ARCHITECTURE
+//
+// Afro-cosmic groove instrument. 808-style percussion:
+// snap clap, tight rim, open hat, shaker, cowbell.
+// NO pitched-down kicks. 808 snap/crack instead.
+//
+// XY AXIS:
+//  X (left→right): filter brightness / wah sweep / hat density / syncopation
+//  Y (bottom→top): compression pressure / clap weight / groove density / chaos
+//
+// QUADRANTS:
+//  BL: deep, stripped, cowbell grid, sparse melody
+//  BR: acid wah, polyrhythm, bell lead, swung hard
+//  TL: heavy clap, sub pressure, deep groove, dark
+//  TR: open cosmic filter, busy rim, bright shimmer
+// ════════════════════════════════════════════════════════
+
+let BPM = 98;
+const HUD_HIDE_MS = 3800;
+
+const STEP_POOL_SIMPLE = [4,6,8];
+const STEP_POOL_MID    = [6,8,12,16];
+const STEP_POOL_CHAOS  = [7,8,12,16];
+const STEP_POOL_ALL    = [6,7,8,12,16];
+
+let SCALE_CHANGE_MS   = 26000;
+let METER_CHANGE_MS   = 20000;
+let VOICE_CHANGE_MS   = 22000;
+let PATTERN_MUTATE_MS = 7000;
+
+// ════════════════════════════════════════════════════════
+// AUDIO NODES
+// ════════════════════════════════════════════════════════
+
+let actx, outputLimiter, masterDryBus, masterComp;
+
+// 808-style drum nodes
+let kickLP, kickLevel;
+let clapHP, clapLP, clapLevel;
+let rimHP, rimLP, rimLevel;
+let hatHP, hatLP, hatLevel;
+let shakerHP, shakerLevel;
+let cowbellHP, cowbellLP, cowbellLevel;
+let percHP, percLevel;
+
+// Drum bus
+let drumDryBus, drumSaturate, drumSatClip, drumSatPost;
+
+// Bass / Lead
+let bassGain, bassHP, bassLP, bassComp, bassLevel, bassDryOut;
+let leadGain, leadHP, leadLP, leadComp, leadLevel, leadDryOut;
+let tapeComp, tapeSat, tapeSatPost, tapeAirLP;
+
+// Pre-allocated noise buffers
+let snapNoiseBuf = null;
+let clapNoiseBuf = null;
+let shakerNoiseBuf = null;
+let wahCurve = null;
+
+// ════════════════════════════════════════════════════════
+// PLAYBACK STATE
+// ════════════════════════════════════════════════════════
+
+let isPlaying = false, currentStep = 0, scheduleTimer = null, nextNoteTime = 0;
+let STEPS = 8, LEAD_STEPS = 8, timeSig = 8;
+
+let drumsPlaying = true;
+let bassActive = false, bassPlayingActive = false;
+let leadActive = false, leadPlayingActive = false;
+
+// ── XY MODE SYSTEM
+// Double-tap cycles through 8 modes. Each mode remaps X/Y to different params.
+const XY_MODES = [
+  { name:'MASTER',
+    axisX:'lead vol · rim/hat density',
+    axisY:'bass vol · clap · ghost · speed',
+    tl:'dense clap · ghost heavy · fast evolve',
+    tr:'busy hat/rim · lead forward · fast evolve',
+    bl:'sparse · minimal ghost · slow burn',
+    br:'lead forward · rim driven · clean' },
+
+  { name:'SWING',
+    axisX:'straight ← → swung',
+    axisY:'bass locks root ← → roams',
+    tl:'deep swing · bass roams scale',
+    tr:'straight grid · bass roams scale',
+    bl:'deep swing · bass stays on root',
+    br:'straight grid · bass stays on root' },
+
+  { name:'SYNCOPATION',
+    axisX:'on-beat ← → off-beat',
+    axisY:'bass root only ← → full scale',
+    tl:'heavy offbeat · bass wanders',
+    tr:'on-beat clap/rim · bass wanders',
+    bl:'heavy offbeat · bass on root',
+    br:'on-beat clap/rim · bass on root' },
+
+  { name:'PERC DENSITY',
+    axisX:'sparse ← → dense',
+    axisY:'ghost soft ← → accent hard',
+    tl:'dense · soft ghost hits',
+    tr:'dense · hard accent hits',
+    bl:'sparse · soft ghost hits',
+    br:'sparse · hard accent hits' },
+
+  { name:'COWBELL',
+    axisX:'grid placement ← → sparse odd',
+    axisY:'muted click ← → long ring',
+    tl:'grid · long ring',
+    tr:'sparse/odd · long ring',
+    bl:'grid · tight muted click',
+    br:'sparse/odd · tight muted click' },
+
+  { name:'HARMONICS',
+    axisX:'tense degrees ← → resolved',
+    axisY:'bass root only ← → full range',
+    tl:'tense lead · bass full range',
+    tr:'resolved lead · bass full range',
+    bl:'tense lead · bass on root',
+    br:'resolved lead · bass on root' },
+
+  { name:'LEAD OCTAVE',
+    axisX:'low octave ← → high octave',
+    axisY:'dense notes ← → sparse notes',
+    tl:'low register · dense melody',
+    tr:'high register · dense melody',
+    bl:'low register · sparse melody',
+    br:'high register · sparse melody' },
+
+  { name:'FILLS',
+    axisX:'rare fills ← → frequent fills',
+    axisY:'simple fills ← → complex fills',
+    tl:'rare · complex cascade/flam',
+    tr:'frequent · complex cascade/flam',
+    bl:'rare · simple ghost dust',
+    br:'frequent · simple ghost dust' },
+];
+let xyMode = 0; // current mode index
+
+// Per-mode stored parameter snapshots — persist values when you switch away
+// so returning to a mode restores where you left it
+const modeParams = XY_MODES.map(()=>({x:0.5,y:0.5}));
+
+// Swing state
+let swingAmount = 0;       // 0=straight, 1=full swing (applied in scheduler)
+let bassRootLock = 0.5;    // 0=always root, 1=free roam
+
+// Syncopation state
+let syncopationBias = 0.5; // 0=off-beat heavy, 1=on-beat heavy
+let bassWanderBias  = 0.5; // 0=root only, 1=full scale
+
+// Shaker state
+let shakerVelocityBias = 0.5; // 0=ghost, 1=accent
+
+// Cowbell state — cowbellDecay already exists
+let cowbellPlacementBias = 0.5; // 0=strict grid, 1=sparse/odd
+
+// Harmonics state
+let harmScaleBias  = 0.5; // 0=tense degrees, 1=root/5th resolved
+let bassRangeBias  = 0.5; // 0=root only, 1=full range
+
+// Lead octave state
+let leadOctaveBias   = 0.5; // 0=low octave, 1=high octave
+let leadDensityBias  = 0.5; // 0=sparse, 1=dense
+
+// Fill state — xyFillRate and fill complexity already exist separately
+
+let currentMeterPool     = STEP_POOL_MID;
+let doubleTimeActive     = false;
+
+const STEP_HISTORY_LEN = 16;
+let stepHistory = [];
+
+let kickPattern = [], clapPattern = [], rimPattern = [], hatPattern = [], shakerPattern = [], cowbellPattern = [];
+let bassPattern = [], leadPattern = [], leadStepCounter = 0;
+
+let barCount = 0, phraseBar = 0;
+const PHRASE_LEN = 4;
+let fillArmed = false, fillType = 'ghost', activeFillPatterns = null;
+
+// ════════════════════════════════════════════════════════
+// SOUND PARAMS
+// ════════════════════════════════════════════════════════
+
+let clapDecay = 0.12, rimDecay = 0.06, hatDecay = 0.035, shakerDecay = 0.025, cowbellDecay = 0.22, kickDecay808 = 0.55;
+
+let bassVoice = 'RUBBER SOUL', bassDecay = 0.40, bassOctave = 0, bassVolume = 0.88;
+let leadVoice = 'COS BELL',   leadDecay = 0.28, leadOctave = 2, leadVolume = 0.80;
+
+// Bass voices: retro analog — favouring the wah/sitar/moog vein
+const BASS_VOICES = [
+  'WAH BASS',      // sawtooth + resonant filter sweep
+  'SITAR SUB',     // sawtooth + sub drone + bandpass sympathetic buzz
+  'MOOG LAG',      // dual detuned saws through tight 195Hz LP
+  'FILTER SAW',    // sawtooth through slow-opening resonant LP — classic analog bass
+  'OB BRASS',      // square + sawtooth layer, mid-boosted, punchy
+  'MONO PULSE',    // narrow pulse width, hard LP — TB-303 adjacent
+  'RESONANT SUB',  // sine sub + bandpass upper partial, one-finger synth bass
+  'CLAVIBASS',     // triangle with sharp attack notch — clavinet-style pluck
+  'RUBBER SOUL',   // triangle osc, slow attack, tight LP
+  'DEEP TONE',     // pure sine, long sustain
+];
+// Lead voices: retro analog — cosmic/melodic
+const LEAD_VOICES = [
+  'KOTO PLUCK',    // sawtooth through high-Q bandpass
+  'COS BELL',      // inharmonic FM bell
+  'JUNO PLUCK',    // square + fast LP decay — Juno chorus-style pluck
+  'ARP BLIP',      // short triangle blip through bandpass — ARP 2600 blip
+  'PROPHET LEAD',  // sawtooth + sync-ish detune, medium decay
+  'MINI LEAD',     // square wave, hard HP, nasal Minimoog lead
+  'PHASE ORGAN',   // three detuned sines
+  'CORAL SINE',    // pure sine long fade
+  'FLUTE STAB',    // triangle through highpass
+];
+
+// ════════════════════════════════════════════════════════
+// SCALES — modal, Afro-cosmic flavour
+// ════════════════════════════════════════════════════════
+
+const SCALES = {
+  'DORIAN':    [0,2,3,5,7,9,10],
+  'MIXOLYD':   [0,2,4,5,7,9,10],
+  'PHRYGIAN':  [0,1,3,5,7,8,10],
+  'LYDIAN':    [0,2,4,6,7,9,11],
+  'HUNGARIAN': [0,2,3,6,7,8,11],
+  'DOUBLE HM': [0,1,4,5,7,8,11],
+  'BLUES':     [0,3,5,6,7,10],
+  'PENTATONIC':[0,2,4,7,9],
+  'KUMOI':     [0,2,3,7,9],
+  'MESSIAEN3': [0,2,3,4,6,7,8,10,11],
+};
+const ROOTS = {
+  G:[49.00,98.00,196.00], D:[36.71,73.42,146.83],
+  A:[55.00,110.0,220.00], F:[43.65,87.31,174.61],
+  C:[32.70,65.41,130.81],'Bb':[58.27,116.5,233.08],
+  E:[41.20,82.41,164.81],'F#':[46.25,92.50,185.00],
+};
+
+let currentScaleName = 'DORIAN', currentIntervals = SCALES['DORIAN'];
+let currentRootHz = 98.00, currentRootName = 'G', microtuneOffset = 0;
+
+// ════════════════════════════════════════════════════════
+// XY STATE
+// ════════════════════════════════════════════════════════
+
+let xyX = 0.5, xyY = 0.5;
+let xyActive = false;
+let xyTrail = [];
+const TRAIL_MAX = 120;
+let frozenTrail = []; // snapshot of trail at finger-lift, used for terrain normals
+
+let xyComplexity = 0.5, xyGhostDensity = 0.5, xyFillRate = 0.5;
+
+// Per-mode XY loop buffers — each mode remembers its own gesture
+const modeLoops = XY_MODES.map(()=>[]);
+let xyLoop = [], xyLoopPlaying = false, xyLoopIdx = 0, xyLoopTimer = null;
+const XY_LOOP_INTERVAL = 38;
+
+// ════════════════════════════════════════════════════════
+// UTILITY
+// ════════════════════════════════════════════════════════
+
+function centsShift(hz,c){return hz*Math.pow(2,c/1200);}
+function semiShift(hz,s){return hz*Math.pow(2,s/12);}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+function rnd(lo,hi){return lo+Math.random()*(hi-lo);}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function buildPool(rootHz,octave,intervals){
+  const pool=[];
+  for(let o=0;o<=1;o++)
+    intervals.forEach(s=>pool.push(centsShift(rootHz*Math.pow(2,octave+o+s/12),microtuneOffset)));
+  return pool;
+}
+
+// Wah curve (resonant sweep)
+function makeWahCurve(amount){
+  const n=512,c=new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const x=(i*2/n)-1;
+    c[i]=Math.tanh(x*(1+amount*3))*0.85;
+  }
+  return c;
+}
+
+// ════════════════════════════════════════════════════════
+// AUDIO INIT — WAH / COSMIC FILTER CHAIN
+// ════════════════════════════════════════════════════════
+
+function initAudio(){
+  actx = new (window.AudioContext||window.webkitAudioContext)();
+  const sr = actx.sampleRate;
+
+  // Pre-allocate noise buffers
+  snapNoiseBuf = actx.createBuffer(1, Math.floor(sr*0.05), sr);
+  { const d=snapNoiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  clapNoiseBuf = actx.createBuffer(1, Math.floor(sr*0.20), sr);
+  { const d=clapNoiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  shakerNoiseBuf = actx.createBuffer(1, Math.floor(sr*0.06), sr);
+  { const d=shakerNoiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  wahCurve = makeWahCurve(0.5);
+
+  outputLimiter = actx.createDynamicsCompressor();
+  outputLimiter.threshold.value=-1.5;outputLimiter.knee.value=2;
+  outputLimiter.ratio.value=20;outputLimiter.attack.value=0.0003;outputLimiter.release.value=0.05;
+  outputLimiter.connect(actx.destination);
+
+  masterDryBus = actx.createGain(); masterDryBus.gain.value=0.80;
+  masterComp = actx.createDynamicsCompressor();
+  masterComp.threshold.value=-9;masterComp.knee.value=4;masterComp.ratio.value=4;
+  masterComp.attack.value=0.004;masterComp.release.value=0.12;
+
+  // ── TAPE / SPEAKER OVERDRIVE CHAIN
+  // Signal is pushed hot into a two-stage clipper — compressor holds it up
+  // in the saturation zone so it stays driven, not just peaking occasionally.
+  tapeComp = actx.createDynamicsCompressor();
+  tapeComp.threshold.value = -14;   // lower threshold — more signal gets squeezed up
+  tapeComp.knee.value      = 6;     // tighter knee — faster into saturation
+  tapeComp.ratio.value     = 4.0;   // harder squeeze — keeps level consistently hot
+  tapeComp.attack.value    = 0.006; // fast enough to catch transients after the kick punch
+  tapeComp.release.value   = 0.14;
+
+  // Pre-drive gain — pushes signal hard into the clipper
+  const satDrive = actx.createGain(); satDrive.gain.value = 2.2;
+
+  tapeSat = actx.createWaveShaper();
+  tapeSat.oversample = '4x';
+  (function(){
+    const n=512, c=new Float32Array(n);
+    for(let i=0;i<n;i++){
+      const x=(i*2/n)-1;
+      // Asymmetric hard-ish clip — flattens peaks like a hot speaker coil.
+      // Even harmonics (warmth) dominate low-mid, odd harmonics (grit) appear at peaks.
+      const driven = x * 3.2 + 0.06;
+      const clipped = Math.tanh(driven);
+      // Second-order soft fold — adds that "cone about to break up" character
+      c[i] = clipped * 0.55 + Math.tanh(clipped * 1.6) * 0.30;
+    }
+    tapeSat.curve = c;
+  })();
+  tapeSatPost = actx.createGain(); tapeSatPost.gain.value = 0.62; // compensate for added gain
+
+  // Gentle high-frequency rolloff — softens any harshness from the clip
+  tapeAirLP = actx.createBiquadFilter();
+  tapeAirLP.type = 'lowpass';
+  tapeAirLP.frequency.value = 13000;
+  tapeAirLP.Q.value = 0.5;
+
+  masterDryBus.connect(masterComp);
+  masterComp.connect(satDrive);
+  satDrive.connect(tapeSat);
+  tapeSat.connect(tapeSatPost);
+  tapeSatPost.connect(tapeAirLP);
+  tapeAirLP.connect(outputLimiter);
+
+  // ── 808 KICK — pitched sine sweep, tight sub thump
+  kickLP    = actx.createBiquadFilter();kickLP.type='lowpass';kickLP.frequency.value=120;kickLP.Q.value=0.8;
+  kickLevel = actx.createGain();kickLevel.gain.value=0.72;
+  kickLP.connect(kickLevel);
+
+  // ── 808-STYLE DRUM NODES
+  clapHP = actx.createBiquadFilter();clapHP.type='highpass';clapHP.frequency.value=180;clapHP.Q.value=0.7;
+  clapLP = actx.createBiquadFilter();clapLP.type='lowpass';clapLP.frequency.value=9000;clapLP.Q.value=0.6;
+  clapLevel = actx.createGain();clapLevel.gain.value=1.05;
+  clapHP.connect(clapLP);clapLP.connect(clapLevel);
+
+  rimHP = actx.createBiquadFilter();rimHP.type='highpass';rimHP.frequency.value=300;rimHP.Q.value=0.8;
+  rimLP = actx.createBiquadFilter();rimLP.type='lowpass';rimLP.frequency.value=14000;rimLP.Q.value=0.5;
+  rimLevel = actx.createGain();rimLevel.gain.value=0.85;
+  rimHP.connect(rimLP);rimLP.connect(rimLevel);
+
+  hatHP = actx.createBiquadFilter();hatHP.type='highpass';hatHP.frequency.value=8000;hatHP.Q.value=1.0;
+  hatLP = actx.createBiquadFilter();hatLP.type='lowpass';hatLP.frequency.value=18000;hatLP.Q.value=0.5;
+  hatLevel = actx.createGain();hatLevel.gain.value=0.52;
+  hatHP.connect(hatLP);hatLP.connect(hatLevel);
+
+  shakerHP = actx.createBiquadFilter();shakerHP.type='highpass';shakerHP.frequency.value=5000;shakerHP.Q.value=0.8;
+  shakerLevel = actx.createGain();shakerLevel.gain.value=0.48;
+  shakerHP.connect(shakerLevel);
+
+  cowbellHP = actx.createBiquadFilter();cowbellHP.type='highpass';cowbellHP.frequency.value=200;cowbellHP.Q.value=0.6;
+  cowbellLP = actx.createBiquadFilter();cowbellLP.type='lowpass';cowbellLP.frequency.value=6000;cowbellLP.Q.value=1.2;
+  cowbellLevel = actx.createGain();cowbellLevel.gain.value=0.72;
+  cowbellHP.connect(cowbellLP);cowbellLP.connect(cowbellLevel);
+
+  percHP = actx.createBiquadFilter();percHP.type='highpass';percHP.frequency.value=400;percHP.Q.value=0.6;
+  percLevel = actx.createGain();percLevel.gain.value=0.70;
+  percHP.connect(percLevel);
+
+  // Drum bus → light saturation → master
+  drumDryBus  = actx.createGain(); drumDryBus.gain.value=0.14;
+  drumSaturate= actx.createGain(); drumSaturate.gain.value=1.8;
+  drumSatClip = actx.createWaveShaper();
+  (function(){const n=512,c=new Float32Array(n);for(let i=0;i<n;i++){const x=(i*2/n)-1;c[i]=Math.tanh(x*2.2)*0.78;}drumSatClip.curve=c;})();
+  drumSatPost = actx.createGain(); drumSatPost.gain.value=0.45;
+
+  const drums=[kickLevel,clapLevel,rimLevel,hatLevel,shakerLevel,cowbellLevel,percLevel];
+  drums.forEach(d=>{d.connect(drumDryBus);d.connect(drumSaturate);});
+  kickLevel.connect(masterDryBus);
+  drumDryBus.connect(masterDryBus);
+  drumSaturate.connect(drumSatClip);drumSatClip.connect(drumSatPost);drumSatPost.connect(masterDryBus);
+
+  // ── BASS — direct to master, no fx send
+  bassGain  = actx.createGain();bassGain.gain.value=1.0;
+  bassHP    = actx.createBiquadFilter();bassHP.type='highpass';bassHP.frequency.value=38;bassHP.Q.value=0.5;
+  bassLP    = actx.createBiquadFilter();bassLP.type='lowpass';bassLP.frequency.value=900;bassLP.Q.value=0.8;
+  bassComp  = actx.createDynamicsCompressor();
+  bassComp.threshold.value=-14;bassComp.knee.value=3;bassComp.ratio.value=5;
+  bassComp.attack.value=0.004;bassComp.release.value=0.14;
+  bassLevel = actx.createGain();bassLevel.gain.value=bassVolume;
+  bassDryOut= actx.createGain();bassDryOut.gain.value=0.82;
+  bassGain.connect(bassHP);bassHP.connect(bassLP);bassLP.connect(bassComp);bassComp.connect(bassLevel);
+  bassLevel.connect(bassDryOut);bassDryOut.connect(masterDryBus);
+
+  // ── LEAD — direct to master, no fx send
+  leadGain  = actx.createGain();leadGain.gain.value=1.0;
+  leadHP    = actx.createBiquadFilter();leadHP.type='highpass';leadHP.frequency.value=280;leadHP.Q.value=0.7;
+  leadLP    = actx.createBiquadFilter();leadLP.type='lowpass';leadLP.frequency.value=10000;leadLP.Q.value=0.7;
+  leadComp  = actx.createDynamicsCompressor();
+  leadComp.threshold.value=-16;leadComp.knee.value=4;leadComp.ratio.value=4;
+  leadComp.attack.value=0.003;leadComp.release.value=0.10;
+  leadLevel = actx.createGain();leadLevel.gain.value=leadVolume;
+  leadDryOut= actx.createGain();leadDryOut.gain.value=0.90;
+  leadGain.connect(leadHP);leadHP.connect(leadLP);leadLP.connect(leadComp);leadComp.connect(leadLevel);
+  leadLevel.connect(leadDryOut);leadDryOut.connect(masterDryBus);
+}
+
+// ════════════════════════════════════════════════════════
+// XY ENGINE
+// ════════════════════════════════════════════════════════
+
+let _lastXx=0.5,_lastXy=0.5,xyVelocity=0;
+const DOUBLETIME_THRESH_MS=600;
+let xyStillSince=Date.now(), doubleTimeFade=0;
+let dtClapPat=[],dtRimPat=[],dtHatPat=[],dtCowPat=[];
+
+let targetClapDensity=0.25, targetRimDensity=0.35, targetHatDensity=0.55;
+let targetShakerDensity=0.45, targetCowbellDensity=0.15, targetGhostProb=0.10;
+let rhythmChaos=0, lastDrumRoll=0;
+
+function getLoopExtent(){
+  if(!xyLoop||xyLoop.length<2)return 0;
+  let minX=1,maxX=0,minY=1,maxY=0;
+  for(let i=0;i<xyLoop.length;i++){
+    const p=xyLoop[i];
+    if(p.x<minX)minX=p.x;if(p.x>maxX)maxX=p.x;
+    if(p.y<minY)minY=p.y;if(p.y>maxY)maxY=p.y;
+  }
+  return Math.hypot(maxX-minX,maxY-minY);
+}
+
+function applyXY(){
+  if(!actx)return;
+  const now=actx.currentTime;
+  xyVelocity=Math.hypot(xyX-_lastXx,xyY-_lastXy);
+  _lastXx=xyX;_lastXy=xyY;
+
+  modeParams[xyMode].x=xyX;
+  modeParams[xyMode].y=xyY;
+
+  // ── ALWAYS-ON: chaos roll (all modes)
+  rhythmChaos=xyVelocity*20+(xyX>0.72&&xyY>0.72?0.35:0);
+  rhythmChaos=clamp(rhythmChaos,0,1);
+  const wallClock=Date.now();
+  const chaosRollInterval=700+(1-rhythmChaos)*4500;
+  if(rhythmChaos>0.18&&wallClock-lastDrumRoll>chaosRollInterval){
+    lastDrumRoll=wallClock;
+    clapPattern=genClap();rimPattern=genRim();hatPattern=genHat();
+    shakerPattern=genShaker();cowbellPattern=genCowbell();
+  }
+
+  // ── MODE DISPATCH
+  switch(xyMode){
+
+    case 0: { // MASTER
+      // X: lead volume · rim/hat density · microtune colour
+      // Y: bass volume · clap density · ghost density · evolution speed
+      const bVol=bassVolume*(0.55+xyY*0.65);
+      bassLevel.gain.setTargetAtTime(clamp(bVol,0.20,1.10),now,0.04);
+      const lVol=leadVolume*(0.70+xyX*0.50);
+      leadLevel.gain.setTargetAtTime(clamp(lVol,0.55,1.10),now,0.04);
+      targetClapDensity =0.08+xyY*0.30;
+      targetRimDensity  =0.12+xyX*0.40;
+      targetHatDensity  =0.28+xyX*0.50;
+      targetGhostProb   =0.04+xyY*0.24;
+      xyGhostDensity    =clamp(0.05+xyY*0.80,0,1);
+      const evo=0.22+(xyX*0.5+xyY*0.5);
+      SCALE_CHANGE_MS  =Math.round(32000/evo);
+      METER_CHANGE_MS  =Math.round(24000/evo);
+      PATTERN_MUTATE_MS=Math.round(8000/evo);
+      currentMeterPool=xyY<0.33?STEP_POOL_SIMPLE:xyY<0.66?STEP_POOL_MID:xyX<0.5?STEP_POOL_CHAOS:STEP_POOL_ALL;
+      if(Math.random()<0.007){const mt=xyX*22;microtuneOffset=pick([-mt,-mt*0.5,0,0,0,mt*0.5,mt]);}
+      break;
+    }
+
+    case 1: // SWING — X=swing amount, Y=bass root lock
+      swingAmount   =xyX;          // 0=straight, 1=deep swing
+      bassRootLock  =1-xyY;        // Y-top = bass roots, Y-bottom = bass roams
+      bassWanderBias=xyY;
+      break;
+
+    case 2: // SYNCOPATION — X=on/off beat bias, Y=bass wander
+      syncopationBias=xyX;         // 0=heavy offbeat, 1=on-beat
+      bassWanderBias =xyY;         // 0=root only, 1=full scale
+      // Regenerate patterns immediately so syncopation is heard right away
+      if(Math.random()<0.12){clapPattern=genClap();rimPattern=genRim();}
+      break;
+
+    case 3: // PERC DENSITY — X=kit perc density, Y=hit velocity
+      targetShakerDensity =0.05+xyX*0.90;
+      shakerVelocityBias  =xyY;
+      if(Math.random()<0.15) shakerPattern=genShaker();
+      break;
+
+    case 4: // COWBELL — X=placement bias, Y=decay length
+      cowbellPlacementBias=xyX;
+      cowbellDecay        =0.04+xyY*0.55;  // 0.04=tight muted, 0.59=long ring
+      targetCowbellDensity=0.10+xyX*0.70;
+      if(Math.random()<0.12) cowbellPattern=genCowbell();
+      break;
+
+    case 5: // HARMONICS — X=scale degree bias, Y=bass range
+      harmScaleBias=xyX;   // 0=tension degrees (2,6,7), 1=resolved (root,5th)
+      bassRangeBias=xyY;   // 0=root only, 1=full pool
+      if(Math.random()<0.10){bassPattern=genBass();leadPattern=genLead();}
+      break;
+
+    case 6: // LEAD OCTAVE — X=octave crossfade, Y=note density
+      // X crossfades leadOctave between 2 and 3
+      leadOctave      =2+Math.round(xyX);  // snaps: left=oct2, right=oct3
+      leadOctaveBias  =xyX;
+      leadDensityBias =xyY;
+      if(Math.random()<0.15) leadPattern=genLead();
+      break;
+
+    case 7: // FILLS — X=frequency, Y=complexity
+      xyFillRate  =clamp(0.05+xyX*0.95,0,1);
+      xyComplexity=clamp(0.10+xyY*0.90,0,1);
+      break;
+  }
+
+  // ── DOUBLE TIME stillness detection (always active)
+  const stillThresh=0.004;
+  const loopExtent=xyLoopPlaying?getLoopExtent():xyVelocity;
+  if(loopExtent>stillThresh||xyVelocity>stillThresh*3){
+    xyStillSince=Date.now();
+    if(doubleTimeActive) exitDoubleTime();
+  } else {
+    if(!doubleTimeActive&&Date.now()-xyStillSince>DOUBLETIME_THRESH_MS) enterDoubleTime();
+  }
+
+  updateCursor();
+}
+
+// ── DOUBLE TIME (replaces halftime)
+function genDoubleClap(){
+  const p=new Array(STEPS).fill(null);
+  // Every step has a tight short clap — double-time feel
+  for(let i=0;i<STEPS;i++){
+    const isDown=i%2===0;
+    p[i]=[isDown?accent():ghost()];
+  }
+  return p;
+}
+function genDoubleHat(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++) p[i]=[i%2===0?normal():ghost()];
+  return p;
+}
+function genDoubleRim(){
+  const p=new Array(STEPS).fill(null);
+  const backbeat=Math.max(1,Math.floor(STEPS*0.50));
+  p[backbeat]=[accent()];
+  if(STEPS>4&&Math.random()<0.55) p[Math.floor(STEPS*0.75)]=[normal()];
+  return p;
+}
+function enterDoubleTime(){
+  if(doubleTimeActive)return;
+  doubleTimeActive=true;
+  dtClapPat=genDoubleClap();dtRimPat=genDoubleRim();
+  dtHatPat=genDoubleHat();dtCowPat=genCowbell();
+  updateHUDLive();
+}
+function exitDoubleTime(){
+  if(!doubleTimeActive)return;
+  doubleTimeActive=false;
+  updateHUDLive();
+}
+
+function updateCursor(){
+  if(!_elHline||!_elVline)return;
+  _elHline.style.top=((1-xyY)*100)+'%';
+  _elVline.style.left=(xyX*100)+'%';
+}
+
+// ════════════════════════════════════════════════════════
+// XY LOOP ENGINE
+// ════════════════════════════════════════════════════════
+
+function startXYLoop(){
+  if(xyLoop.length<3)return;
+  xyLoopPlaying=true;xyLoopIdx=0;
+  clearInterval(xyLoopTimer);
+  xyLoopTimer=setInterval(()=>{
+    if(!xyLoopPlaying)return;
+    const pt=xyLoop[xyLoopIdx%xyLoop.length];
+    xyX=pt.x;xyY=pt.y;
+    xyTrail.push({x:xyX,y:xyY});
+    if(xyTrail.length>TRAIL_MAX)xyTrail.shift();
+    applyXY();
+    xyLoopIdx=(xyLoopIdx+1)%xyLoop.length;
+  },XY_LOOP_INTERVAL);
+}
+function stopXYLoop(){
+  xyLoopPlaying=false;clearInterval(xyLoopTimer);
+}
+
+// ════════════════════════════════════════════════════════
+// PATTERN GENERATORS — 808 groove feel
+// ════════════════════════════════════════════════════════
+
+function mkHit(o,v,r='main'){return{offset:o,vel:v,role:r};}
+function ghost(o=0){return mkHit(o,0.04+Math.random()*0.10,'ghost');}
+function normal(o=0){return mkHit(o,0.50+Math.random()*0.22,'main');}
+function accent(o=0){return mkHit(o,0.82+Math.random()*0.16,'main');}
+function flam(off=0){return[mkHit(off,0.16+Math.random()*0.10,'ghost'),mkHit(off+0.05,0.78+Math.random()*0.16,'main')];}
+
+// 808 KICK — owns beat 1 and secondary groove hits
+function genKick808(){
+  const p=new Array(STEPS).fill(null);
+  p[0]=[accent()]; // beat 1 always
+  const mid=Math.max(2,Math.floor(STEPS*0.55));
+  if(Math.random()<0.72) p[mid]=[normal()];
+  for(let i=1;i<STEPS;i++){
+    if(!p[i]&&Math.random()<targetClapDensity*0.30) p[i]=[ghost()];
+  }
+  if(xyComplexity>0.55&&mid>1&&Math.random()<0.42){
+    const pre=mid-1; if(!p[pre]) p[pre]=[ghost()];
+  }
+  return p;
+}
+
+// 808 SNAP CLAP — backbeat only, never beat 1 (kick owns that)
+function genClap(){
+  const p=new Array(STEPS).fill(null);
+  if(STEPS===4){p[1]=[accent()];p[3]=[accent()];}
+  else if(STEPS===6){p[2]=[accent()];p[5]=[normal()];}
+  else if(STEPS===7){p[2]=[accent()];p[4]=[normal()];p[6]=[accent()];}
+  else if(STEPS===8){p[2]=[accent()];p[6]=[accent()];}
+  else if(STEPS===12){p[3]=[accent()];p[6]=[normal()];p[9]=[accent()];}
+  else if(STEPS===16){p[4]=[accent()];p[8]=[normal()];p[12]=[accent()];}
+  else{for(let i=1;i<STEPS;i+=Math.max(1,Math.floor(STEPS/3)))p[i]=[accent()];}
+  // Never on beat 0 — kick owns it
+  p[0]=null;
+  for(let i=1;i<STEPS;i++){
+    if(!p[i]&&Math.random()<targetClapDensity*0.35) p[i]=[normal()];
+  }
+  const gc=0.04+xyGhostDensity*0.22;
+  for(let i=1;i<STEPS;i++) if(!p[i]&&Math.random()<gc) p[i]=[ghost()];
+  if(xyComplexity>0.78&&Math.random()<0.38){
+    const bk=STEPS>=8?6:2;if(p[bk])p[bk]=flam();
+  }
+  return p;
+}
+
+// RIM SHOT — syncopated, choppy; avoid beat 1
+function genRim(){
+  const p=new Array(STEPS).fill(null);
+  const swingStep=STEPS>=8?Math.floor(STEPS*0.375):1;
+  if(swingStep>0)p[swingStep]=[normal()];
+  for(let i=1;i<STEPS;i++){
+    if(!p[i]&&Math.random()<targetRimDensity) p[i]=[Math.random()<0.3?ghost():normal()];
+  }
+  // Extra 16th subdivision at high complexity
+  if(xyComplexity>0.55){
+    for(let i=0;i<STEPS;i++){
+      if(p[i]&&Math.random()<(xyComplexity-0.55)*0.60) p[i]=[...p[i],ghost(0.5)];
+    }
+  }
+  return p;
+}
+
+// HAT — 8th or 16th feel, slight swing
+function genHat(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const offBeat=i%2!==0;
+    const prob=offBeat?(targetHatDensity*0.65):(targetHatDensity*1.1);
+    if(Math.random()<prob) p[i]=[i%2===0?normal():ghost()];
+  }
+  p[0]=[accent()];
+  // Ghost upbeats
+  for(let i=0;i<STEPS;i++){
+    if(!p[i]&&Math.random()<xyGhostDensity*0.22&&i%2!==0) p[i]=[ghost()];
+  }
+  // Complexity: half-step ghosts
+  if(xyComplexity>0.42){
+    const extra=(xyComplexity-0.42)*0.48;
+    for(let i=0;i<STEPS;i++){
+      if(p[i]&&Math.random()<extra) p[i]=[...p[i],ghost(0.5)];
+    }
+  }
+  return p;
+}
+
+// SHAKER — steady 8th-note groove anchor
+function genShaker(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    if(Math.random()<targetShakerDensity){
+      p[i]=[i%4===0?normal():ghost()];
+      if(Math.random()<0.25&&xyComplexity>0.4) p[i]=[...p[i],ghost(0.5)];
+    }
+  }
+  return p;
+}
+
+// COWBELL — the secret groove weapon
+function genCowbell(){
+  const p=new Array(STEPS).fill(null);
+  if(targetCowbellDensity<0.08) return p; // sparse cowbell territory
+  // Cowbell likes odd positions — that's the funk
+  const cowPositions=STEPS<=8
+    ?[0,Math.floor(STEPS*0.625)]
+    :[0,Math.floor(STEPS*0.33),Math.floor(STEPS*0.58),Math.floor(STEPS*0.83)];
+  cowPositions.forEach(pos=>{
+    if(pos<STEPS&&Math.random()<targetCowbellDensity*2.5) p[pos]=[accent()];
+  });
+  for(let i=0;i<STEPS;i++){
+    if(!p[i]&&Math.random()<targetCowbellDensity*0.35) p[i]=[ghost()];
+  }
+  return p;
+}
+
+// ════════════════════════════════════════════════════════
+// FILL GENERATORS
+// ════════════════════════════════════════════════════════
+
+function genClapFill_Roll(){
+  const p=new Array(STEPS).fill(null);
+  const start=Math.max(0,STEPS-4);
+  for(let i=0;i<start;i++) p[i]=clapPattern[i];
+  for(let i=start;i<STEPS;i++){
+    const ratio=(i-start)/Math.max(1,STEPS-1-start);
+    p[i]=[mkHit(0,0.22+ratio*0.70,'main')];
+  }
+  return p;
+}
+
+// NEW: Reverse cascade — loud→quiet across the bar (counter-intuitive, very musical)
+function genClapFill_Reverse(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const ratio=1-(i/(STEPS-1));
+    p[i]=[mkHit(0,0.15+ratio*0.80,'main')];
+    if(ratio>0.6&&Math.random()<0.45) p[i].push(ghost(0.5));
+  }
+  return p;
+}
+
+// NEW: Stutter — rapid doubles on every step, velocity wobble
+function genClapFill_Stutter(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const v=0.55+Math.random()*0.40;
+    p[i]=[mkHit(0,v,'main'),mkHit(0.5,v*0.55,'ghost')];
+  }
+  return p;
+}
+
+function genHatFill_Cascade(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const ratio=i/(STEPS-1);
+    p[i]=[mkHit(0,0.10+ratio*0.72,'main')];
+    if(ratio>0.55&&Math.random()<0.55) p[i].push(ghost(0.5));
+  }
+  return p;
+}
+
+// NEW: Hat polyrhythm — 16th triplet feel against the bar
+function genHatFill_Poly(){
+  const p=new Array(STEPS).fill(null);
+  // Fire on every step plus a triplet subdivision offset
+  for(let i=0;i<STEPS;i++){
+    const ratio=i/(STEPS-1);
+    p[i]=[mkHit(0,0.30+ratio*0.55,'main')];
+    // Add a triplet ghost at 0.33 and 0.67 into the step
+    p[i].push(ghost(0.33));
+    if(ratio>0.4) p[i].push(ghost(0.67));
+  }
+  return p;
+}
+
+// NEW: Hat explosion — sparse then dense burst at end
+function genHatFill_Explode(){
+  const p=new Array(STEPS).fill(null);
+  const pivot=Math.floor(STEPS*0.55);
+  for(let i=0;i<pivot;i++) if(Math.random()<0.30) p[i]=[ghost()];
+  for(let i=pivot;i<STEPS;i++){
+    const ratio=(i-pivot)/(STEPS-1-pivot);
+    p[i]=[mkHit(0,0.40+ratio*0.55,'main'),ghost(0.5)];
+    if(ratio>0.5) p[i].push(ghost(0.25));
+  }
+  return p;
+}
+
+function genCowbellFill_Grid(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const ratio=i/(STEPS-1);
+    p[i]=[mkHit(0,0.15+ratio*0.65,'main')];
+  }
+  return p;
+}
+
+function genRimFill_Storm(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const ratio=i/(STEPS-1);
+    p[i]=[mkHit(0,0.20+ratio*0.75,'main')];
+    if(ratio>0.5&&Math.random()<0.48) p[i].push(ghost(0.5));
+  }
+  return p;
+}
+
+// NEW: Rim flam burst — every step gets a flam, velocity rises
+function genRimFill_Flam(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const ratio=i/(STEPS-1);
+    p[i]=flam(0);
+    // Scale flam velocity with position
+    p[i][0].vel=0.08+ratio*0.18;
+    p[i][1].vel=0.30+ratio*0.65;
+  }
+  return p;
+}
+
+// NEW: All-drums nuclear fill — every voice fires on every step,
+// velocity sweeps up to a peak then drops on the last step (resolve)
+function genNuclearFill(){
+  const p=new Array(STEPS).fill(null);
+  for(let i=0;i<STEPS;i++){
+    const ratio=i/(STEPS-1);
+    const v = i===STEPS-1 ? 0.95 : 0.25+ratio*0.65; // peak on last step
+    p[i]=[mkHit(0,v,'main')];
+    if(ratio>0.3) p[i].push(ghost(0.5));
+    if(ratio>0.6) p[i].push(ghost(0.25));
+  }
+  return p;
+}
+
+function injectGhostDust(pattern,chance){
+  if(!pattern)return;
+  for(let i=0;i<pattern.length;i++){
+    if(!pattern[i]&&Math.random()<chance*xyGhostDensity) pattern[i]=[ghost()];
+    else if(pattern[i]&&Math.random()<0.18*xyGhostDensity) pattern[i]=[...pattern[i],ghost(0.5)];
+  }
+}
+
+function armFill(){
+  const r=Math.random();
+  const freq=xyFillRate;       // 0=rare, 1=frequent (X in FILLS mode)
+  const cplx=xyComplexity;     // 0=simple, 1=complex (Y in FILLS mode)
+
+  if(freq<0.22){
+    fillArmed=false;
+    injectGhostDust(clapPattern,0.28);injectGhostDust(hatPattern,0.40);
+    return;
+  }
+  fillArmed=true;
+
+  // Low complexity: subtle rolls and ghost dusting
+  if(cplx<0.30){
+    fillType=r<0.5?'ghost':'hat-cascade';
+  }
+  // Mid complexity: single-voice rolls and storms
+  else if(cplx<0.55){
+    fillType=r<0.25?'clap-roll':r<0.50?'rim-storm':r<0.75?'hat-cascade':'clap-reverse';
+  }
+  // High complexity: multi-voice, polyrhythm, flams
+  else if(cplx<0.78){
+    fillType=r<0.20?'rim-flam':r<0.40?'hat-poly':r<0.60?'clap-stutter':r<0.80?'full-break':'hat-explode';
+  }
+  // Maximum: nuclear fill — everything at once
+  else {
+    fillType=r<0.45?'nuclear':r<0.70?'rim-flam':'clap-stutter';
+  }
+}
+
+function buildFillPatterns(){
+  if(!fillArmed)return null;
+  fillArmed=false;
+  const fills={};
+  switch(fillType){
+    case 'ghost':
+      fills.clap=[...clapPattern];injectGhostDust(fills.clap,0.55);
+      fills.hat=[...hatPattern];injectGhostDust(fills.hat,0.65);
+      fills.rim=genRimFill_Storm();break;
+    case 'hat-cascade':
+      fills.hat=genHatFill_Cascade();break;
+    case 'clap-roll':
+      fills.clap=genClapFill_Roll();fills.hat=genHatFill_Cascade();break;
+    case 'clap-reverse':
+      fills.clap=genClapFill_Reverse();fills.hat=genHatFill_Cascade();break;
+    case 'clap-stutter':
+      fills.clap=genClapFill_Stutter();fills.rim=genRimFill_Storm();
+      fills.hat=genHatFill_Explode();break;
+    case 'cowbell-grid':
+      fills.cowbell=genCowbellFill_Grid();fills.hat=genHatFill_Cascade();break;
+    case 'rim-storm':
+      fills.rim=genRimFill_Storm();fills.hat=genHatFill_Cascade();break;
+    case 'rim-flam':
+      fills.rim=genRimFill_Flam();fills.hat=genHatFill_Poly();
+      fills.clap=genClapFill_Roll();break;
+    case 'hat-poly':
+      fills.hat=genHatFill_Poly();fills.rim=genRimFill_Storm();break;
+    case 'hat-explode':
+      fills.hat=genHatFill_Explode();fills.clap=genClapFill_Roll();break;
+    case 'full-break':
+      fills.clap=genClapFill_Roll();fills.hat=genHatFill_Cascade();
+      fills.rim=genRimFill_Storm();fills.cowbell=genCowbellFill_Grid();break;
+    case 'nuclear':
+      // All voices, nuclear sweep — most dramatic fill
+      const nf=genNuclearFill();
+      fills.clap=nf;fills.hat=nf;fills.rim=nf;
+      fills.cowbell=genCowbellFill_Grid();
+      fills.kick=genNuclearFill();break;
+  }
+  return fills;
+}
+
+function getClapPat(){
+  if(doubleTimeActive)return activeFillPatterns&&activeFillPatterns.clap?activeFillPatterns.clap:dtClapPat;
+  return activeFillPatterns&&activeFillPatterns.clap?activeFillPatterns.clap:clapPattern;
+}
+function getHatPat(){
+  if(doubleTimeActive)return activeFillPatterns&&activeFillPatterns.hat?activeFillPatterns.hat:dtHatPat;
+  return activeFillPatterns&&activeFillPatterns.hat?activeFillPatterns.hat:hatPattern;
+}
+function getRimPat(){
+  if(doubleTimeActive)return activeFillPatterns&&activeFillPatterns.rim?activeFillPatterns.rim:dtRimPat;
+  return activeFillPatterns&&activeFillPatterns.rim?activeFillPatterns.rim:rimPattern;
+}
+function getShakerPat(){return activeFillPatterns&&activeFillPatterns.shaker?activeFillPatterns.shaker:shakerPattern;}
+function getCowPat(){
+  if(doubleTimeActive)return activeFillPatterns&&activeFillPatterns.cowbell?activeFillPatterns.cowbell:dtCowPat;
+  return activeFillPatterns&&activeFillPatterns.cowbell?activeFillPatterns.cowbell:cowbellPattern;
+}
+
+// ════════════════════════════════════════════════════════
+// BAR / PHRASE LOGIC
+// ════════════════════════════════════════════════════════
+
+let leadHarmonyBar=0,leadHarmonyPhrase=4,leadHarmonyPos=0,leadRootOffset=0;
+const HARM_MOVES=[[2,5,0],[2,7,0],[3,7,0],[5,10,2],[3,5,0],[2,4,0]];
+let currentHarmMove=HARM_MOVES[0];
+function pickHarmMove(){currentHarmMove=pick(HARM_MOVES);}
+function getLeadRootOffset(phrasePos,phraseLen){
+  if(phraseLen<=2)return phrasePos===0?0:currentHarmMove[1];
+  switch(phrasePos%4){case 0:return 0;case 1:return currentHarmMove[0];case 2:return currentHarmMove[1];case 3:return currentHarmMove[2];}return 0;
+}
+
+function onBarStart(){
+  barCount++;
+  phraseBar=(phraseBar+1)%PHRASE_LEN;
+  activeFillPatterns=null;
+
+  // Lock system takes over bar management when engaged
+  if(lockActive){ onLockBarStart(); return; }
+  leadHarmonyPhrase=STEPS<=8?2:4;
+  leadHarmonyBar=(leadHarmonyBar+1)%leadHarmonyPhrase;
+  leadHarmonyPos=leadHarmonyBar;
+  if(leadHarmonyBar===0)pickHarmMove();
+  leadRootOffset=getLeadRootOffset(leadHarmonyPos,leadHarmonyPhrase);
+  leadPattern=genLead();
+  if(doubleTimeActive){
+    if(Math.random()<0.28)dtHatPat=genDoubleHat();
+    if(Math.random()<0.16)dtClapPat=genDoubleClap();
+  }
+  let shouldArm=false;
+  if(phraseBar===PHRASE_LEN-1)shouldArm=xyFillRate>0.18;
+  else if(phraseBar===1)shouldArm=xyFillRate>0.52&&Math.random()<0.42;
+  else if(rhythmChaos>0.60&&Math.random()<0.28)shouldArm=true;
+  if(shouldArm){armFill();activeFillPatterns=buildFillPatterns();}
+}
+
+// ════════════════════════════════════════════════════════
+// BASS / LEAD GENERATORS
+// ════════════════════════════════════════════════════════
+
+function genBass(){
+  const sr=semiShift(currentRootHz,leadRootOffset);
+  const pool=buildPool(sr,bassOctave,currentIntervals);
+  // bassRangeBias: 0=root only, 1=full pool; bassRootLock: 0=roams, 1=root-locked
+  const rangeLimit=Math.max(2,Math.round(pool.length*(0.2+bassRangeBias*0.80)));
+  const bp=pool.slice(0,Math.min(rangeLimit,pool.length));
+  const p=new Array(STEPS).fill(null);
+  kickPattern.forEach((v,i)=>{
+    if(i<STEPS&&v&&v.some(e=>e&&e.vel>0.45)){
+      // Root lock: high bassRootLock biases toward bp[0]
+      const rootBias=Math.random()<bassRootLock*0.75;
+      p[i]=rootBias?bp[0]:bp[Math.floor(Math.random()*Math.min(3,bp.length))];
+    }
+  });
+  for(let i=0;i<STEPS;i++) if(!p[i]&&Math.random()<0.18*(1-bassRootLock*0.5)) p[i]=bp[Math.floor(Math.random()*Math.min(5,bp.length))];
+  p[STEPS-1]=bp[0];
+  return p;
+}
+function genLead(){
+  const sr=semiShift(currentRootHz,leadRootOffset);
+  const pool=buildPool(sr,leadOctave,currentIntervals);
+  const deg=i=>pool[Math.min(i,pool.length-1)];
+  const p=new Array(LEAD_STEPS).fill(null);
+  const isRes=leadHarmonyPos===0,isTens=leadHarmonyPos===(leadHarmonyPhrase===2?1:2);
+  // leadDensityBias: 0=sparse, 1=dense
+  const densityMult=0.5+leadDensityBias*1.0;
+  for(let i=0;i<LEAD_STEPS;i++){
+    const base=isTens?0.40:isRes?0.20:0.28;
+    if(Math.random()<base*densityMult) p[i]=deg(Math.floor(Math.random()*pool.length));
+  }
+  // harmScaleBias: 1=resolved (root/5th), 0=tense (2nd/6th/7th)
+  const resolvedIdx=[0, Math.floor(pool.length*0.35)]; // root and ~5th
+  const tenseIdx=[Math.floor(pool.length*0.15), Math.floor(pool.length*0.55), Math.floor(pool.length*0.80)];
+  const anchorPool=Math.random()<harmScaleBias?resolvedIdx:tenseIdx;
+  p[0]=deg(pick(anchorPool));
+  if(LEAD_STEPS>2){const mid=Math.floor(LEAD_STEPS/2);p[mid]=isTens?deg(Math.min(pool.length-1,Math.floor(pool.length*0.65))):deg(Math.floor(pool.length*0.35));}
+  if(isRes&&LEAD_STEPS>3){p[LEAD_STEPS-1]=deg(0);if(LEAD_STEPS>4)p[LEAD_STEPS-2]=deg(1);}
+  return p;
+}
+
+// ════════════════════════════════════════════════════════
+// 808 DRUM FIRES — snap, crack, shimmer
+// ════════════════════════════════════════════════════════
+
+// 808 KICK — sine sweep, sub thump, no down-pitch gimmick
+// Original 808 kick — superseded by fireKick() which is kit-aware
+function _fireKick808_unused(t,vel=1){
+  const dec = kickDecay808 * (0.3 + vel*0.7);
+  const startFreq = 180 + vel*60;   // punchy attack transient
+  const endFreq   = 42;             // tight sub landing
+  const osc = actx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(startFreq, t);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, t + 0.055);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq*0.7), t + dec);
+  const env = actx.createGain();
+  env.gain.setValueAtTime(0.001, t);
+  env.gain.linearRampToValueAtTime(vel * 1.30, t + 0.003);
+  env.gain.exponentialRampToValueAtTime(vel * 0.40, t + 0.080);
+  env.gain.exponentialRampToValueAtTime(0.001, t + dec);
+  // Click transient for attack punch
+  const click = actx.createOscillator();
+  click.type = 'triangle';
+  click.frequency.setValueAtTime(900, t);
+  click.frequency.exponentialRampToValueAtTime(60, t + 0.018);
+  const cEnv = actx.createGain();
+  cEnv.gain.setValueAtTime(vel * 0.55, t);
+  cEnv.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+  osc.connect(env); env.connect(kickLP);
+  click.connect(cEnv); cEnv.connect(kickLP);
+  osc.start(t); osc.stop(t + dec + 0.05);
+  click.start(t); click.stop(t + 0.030);
+}
+
+// SNAP CLAP — character driven by current kit's clapChar spec
+function fireClap(t,vel=1){
+  schedulePulse('clap', vel, t);
+  const cc=kitClapChar;
+  const src=actx.createBufferSource();src.buffer=clapNoiseBuf;
+  const env=actx.createGain();
+  const dec=clapDecay*cc.decMult*(0.15+vel*0.85);
+  const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=cc.hpFreq;hp.Q.value=0.7;
+  const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cc.lpFreq;lp.Q.value=0.6;
+  env.gain.setValueAtTime(vel*cc.snapGain,t);
+  env.gain.exponentialRampToValueAtTime(vel*cc.snapGain*0.33,t+cc.snapFall);
+  env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  const body=actx.createOscillator();body.type='triangle';body.frequency.value=cc.bodyFreq;
+  const bodyEnv=actx.createGain();
+  bodyEnv.gain.setValueAtTime(vel*cc.bodyGain,t);bodyEnv.gain.exponentialRampToValueAtTime(0.001,t+dec*0.5);
+  body.connect(bodyEnv);bodyEnv.connect(hp);
+  src.connect(env);env.connect(hp);hp.connect(lp);lp.connect(clapHP);
+  src.start(t);src.stop(t+dec+0.05);
+  body.start(t);body.stop(t+dec+0.04);
+}
+
+// RIM — high tight percussive crack
+function fireRim(t,vel=1){
+  const dec=rimDecay*(0.12+vel*0.88);
+  const o1=actx.createOscillator();o1.type='triangle';o1.frequency.setValueAtTime(800,t);o1.frequency.exponentialRampToValueAtTime(180,t+0.012);
+  const o2=actx.createOscillator();o2.type='square';o2.frequency.value=1200;
+  const o2g=actx.createGain();o2g.gain.value=0.38;
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*1.0,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  // Noise component
+  const ns=actx.createBufferSource();ns.buffer=snapNoiseBuf;
+  const nbp=actx.createBiquadFilter();nbp.type='bandpass';nbp.frequency.value=5000;nbp.Q.value=1.5;
+  const ne=actx.createGain();ne.gain.setValueAtTime(vel*0.65,t);ne.gain.exponentialRampToValueAtTime(0.001,t+dec*0.55);
+  o1.connect(env);o2.connect(o2g);o2g.connect(env);env.connect(rimHP);
+  ns.connect(nbp);nbp.connect(ne);ne.connect(rimHP);
+  o1.start(t);o1.stop(t+dec+0.02);o2.start(t);o2.stop(t+dec+0.02);
+  ns.start(t);ns.stop(t+dec+0.03);
+}
+
+// OPEN HAT — airy, metallic shimmer
+function fireHat(t,vel=1){
+  schedulePulse('hat', vel, t);
+  const src=actx.createBufferSource();src.buffer=snapNoiseBuf;
+  const env=actx.createGain();
+  const dec=hatDecay*(0.08+vel*0.92);
+  env.gain.setValueAtTime(vel*0.55,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  src.connect(env);env.connect(hatHP);src.start(t);src.stop(t+dec+0.015);
+}
+
+// SHAKER — organic rattle
+function fireShaker(t,vel=1){
+  const src=actx.createBufferSource();src.buffer=shakerNoiseBuf;
+  const env=actx.createGain();
+  const dec=shakerDecay*(0.10+vel*0.90);
+  env.gain.setValueAtTime(vel*0.42,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  src.connect(env);env.connect(shakerHP);src.start(t);src.stop(t+dec+0.012);
+}
+
+// COWBELL — classic funk bell, metallic FM body
+function fireCowbell(t,vel=1){
+  schedulePulse('perc', vel, t);
+  const dec=cowbellDecay*(0.18+vel*0.82);
+  const f1=820, f2=f1*1.472;
+  const o1=actx.createOscillator();o1.type='square';o1.frequency.value=f1;
+  const o2=actx.createOscillator();o2.type='square';o2.frequency.value=f2;
+  const o1g=actx.createGain();o1g.gain.value=0.55;
+  const o2g=actx.createGain();o2g.gain.value=0.42;
+  const mix=actx.createGain();mix.gain.value=1;
+  const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f1*1.1;bp.Q.value=2.5;
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.85,t);env.gain.exponentialRampToValueAtTime(vel*0.25,t+0.025);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  o1.connect(o1g);o2.connect(o2g);o1g.connect(mix);o2g.connect(mix);mix.connect(bp);bp.connect(env);env.connect(cowbellHP);
+  o1.start(t);o1.stop(t+dec+0.04);o2.start(t);o2.stop(t+dec+0.04);
+}
+
+// ════════════════════════════════════════════════════════
+// BASS VOICES — deep Afro-funk bottom
+// ════════════════════════════════════════════════════════
+
+function playBass(t,freq){
+  if(!bassActive||!bassGain)return;
+  freq=Math.max(32,Math.min(200,centsShift(freq,microtuneOffset)));
+  const env=actx.createGain();env.connect(bassGain);
+  if(bassVoice==='RUBBER SOUL'){
+    const o=actx.createOscillator();o.type='triangle';o.frequency.value=freq;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=240;lp.Q.value=0.8;
+    o.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.78,t+0.028);env.gain.linearRampToValueAtTime(0.55,t+bassDecay*0.5);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.06);
+  }else if(bassVoice==='FRET BUZZ'){
+    const o=actx.createOscillator();o.type='sawtooth';o.frequency.value=freq;
+    const ws=actx.createWaveShaper();
+    const c=new Float32Array(256);for(let i=0;i<256;i++){const x=(i*2/255)-1;c[i]=Math.tanh(x*4)*0.65;}ws.curve=c;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=280;lp.Q.value=1.5;
+    o.connect(ws);ws.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.55,t+0.004);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay*0.75);
+    o.start(t);o.stop(t+bassDecay+0.04);
+  }else if(bassVoice==='THUMB SLAP'){
+    const o=actx.createOscillator();o.type='triangle';o.frequency.setValueAtTime(freq*2.2,t);o.frequency.exponentialRampToValueAtTime(freq,t+0.014);
+    const click=actx.createOscillator();click.type='square';click.frequency.value=freq*3;
+    const cg=actx.createGain();cg.gain.setValueAtTime(0.55,t);cg.gain.exponentialRampToValueAtTime(0.001,t+0.015);
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=1.2;
+    o.connect(lp);click.connect(cg);cg.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.90,t+0.002);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay*0.55);
+    o.start(t);o.stop(t+bassDecay+0.04);click.start(t);click.stop(t+0.022);
+  }else if(bassVoice==='WAH BASS'){
+    const o=actx.createOscillator();o.type='sawtooth';o.frequency.value=freq;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.Q.value=8;
+    lp.frequency.setValueAtTime(Math.min(actx.sampleRate/2,freq*7),t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(200,freq*1.2),t+bassDecay*0.5);
+    o.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.62,t+0.005);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.05);
+  }else if(bassVoice==='SOFT SQUARE'){
+    const o=actx.createOscillator();o.type='square';o.frequency.value=freq;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;lp.Q.value=0.6;
+    o.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.70,t+0.008);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.06);
+  }else if(bassVoice==='SITAR SUB'){
+    const o=actx.createOscillator();o.type='sawtooth';o.frequency.value=freq;
+    const drone=actx.createOscillator();drone.type='sine';drone.frequency.value=freq*0.5;
+    const dg=actx.createGain();dg.gain.value=0.40;
+    const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq*2;bp.Q.value=3;
+    const bg=actx.createGain();bg.gain.value=0.28;
+    o.connect(env);drone.connect(dg);dg.connect(env);o.connect(bp);bp.connect(bg);bg.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.65,t+0.010);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.05);drone.start(t);drone.stop(t+bassDecay+0.05);
+  }else if(bassVoice==='DEEP TONE'){
+    const o=actx.createOscillator();o.type='sine';o.frequency.value=freq;o.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.95,t+0.016);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.06);
+  }else if(bassVoice==='MOOG LAG'){
+    const o1=actx.createOscillator();o1.type='sawtooth';o1.frequency.value=freq;
+    const o2=actx.createOscillator();o2.type='sawtooth';o2.frequency.value=centsShift(freq,18);
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=195;lp.Q.value=2.5;
+    o1.connect(lp);o2.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.55,t+0.006);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o1.start(t);o1.stop(t+bassDecay+0.05);o2.start(t);o2.stop(t+bassDecay+0.05);
+  }else if(bassVoice==='FILTER SAW'){
+    // Classic analog bass: sawtooth through LP that opens over attack
+    const o=actx.createOscillator();o.type='sawtooth';o.frequency.value=freq;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.Q.value=4.5;
+    lp.frequency.setValueAtTime(80,t);
+    lp.frequency.exponentialRampToValueAtTime(Math.min(actx.sampleRate/2,freq*8),t+0.045);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(100,freq*1.8),t+bassDecay*0.6);
+    o.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.68,t+0.005);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.05);
+  }else if(bassVoice==='OB BRASS'){
+    // Square + sawtooth layer, mid-boosted punch
+    const o1=actx.createOscillator();o1.type='sawtooth';o1.frequency.value=freq;
+    const o2=actx.createOscillator();o2.type='square';o2.frequency.value=centsShift(freq,7);
+    const o2g=actx.createGain();o2g.gain.value=0.45;
+    const mid=actx.createBiquadFilter();mid.type='peaking';mid.frequency.value=600;mid.Q.value=1.5;mid.gain.value=6;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=0.7;
+    o1.connect(mid);o2.connect(o2g);o2g.connect(mid);mid.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.52,t+0.004);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o1.start(t);o1.stop(t+bassDecay+0.05);o2.start(t);o2.stop(t+bassDecay+0.05);
+  }else if(bassVoice==='MONO PULSE'){
+    // Narrow pulse width through hard LP — TB-303 adjacent
+    const real=new Float32Array(32);const imag=new Float32Array(32);
+    // Approximate 20% pulse via Fourier series
+    for(let k=1;k<32;k++) real[k]=Math.sin(k*Math.PI*0.2)/(k*Math.PI*0.5);
+    const wave=actx.createPeriodicWave(real,imag);
+    const o=actx.createOscillator();o.setPeriodicWave(wave);o.frequency.value=freq;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.Q.value=6.0;
+    lp.frequency.setValueAtTime(Math.min(actx.sampleRate/2,freq*5),t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(80,freq*1.1),t+bassDecay*0.45);
+    o.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.60,t+0.004);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.05);
+  }else if(bassVoice==='RESONANT SUB'){
+    // Sine sub + bandpass upper partial — one-finger synth bass
+    const sub=actx.createOscillator();sub.type='sine';sub.frequency.value=freq;
+    const upper=actx.createOscillator();upper.type='sawtooth';upper.frequency.value=freq*2;
+    const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq*3;bp.Q.value=5;
+    const ug=actx.createGain();ug.gain.value=0.32;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;lp.Q.value=1.0;
+    sub.connect(lp);upper.connect(bp);bp.connect(ug);ug.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.80,t+0.010);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    sub.start(t);sub.stop(t+bassDecay+0.05);upper.start(t);upper.stop(t+bassDecay+0.05);
+  }else if(bassVoice==='CLAVIBASS'){
+    // Triangle with sharp attack notch — clavinet-style pluck
+    const o=actx.createOscillator();o.type='triangle';o.frequency.value=freq;
+    const notch=actx.createBiquadFilter();notch.type='notch';notch.frequency.value=freq*3.5;notch.Q.value=4;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.Q.value=0.8;
+    o.connect(notch);notch.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.92,t+0.002);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay*0.55);
+    o.start(t);o.stop(t+bassDecay+0.04);
+  }else{
+    const o=actx.createOscillator();o.type='triangle';o.frequency.value=freq;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;lp.Q.value=1;
+    o.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.60,t+0.010);env.gain.exponentialRampToValueAtTime(0.001,t+bassDecay);
+    o.start(t);o.stop(t+bassDecay+0.05);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// LEAD VOICES — cosmic, percussive, modal
+// ════════════════════════════════════════════════════════
+
+function playLead(t,freq){
+  if(!leadActive||!leadGain)return;
+  freq=Math.max(280,Math.min(3200,centsShift(freq,microtuneOffset*1.5)));
+  const env=actx.createGain();env.connect(leadGain);
+  if(leadVoice==='COS BELL'){
+    // Inharmonic FM bell — cosmic/mallet feel
+    const car=actx.createOscillator();car.type='sine';car.frequency.value=freq;
+    const mod=actx.createOscillator();mod.type='sine';mod.frequency.value=freq*3.5;
+    const mg=actx.createGain();mg.gain.setValueAtTime(freq*3.2,t);mg.gain.exponentialRampToValueAtTime(freq*0.08,t+leadDecay*0.45);
+    mod.connect(mg);mg.connect(car.frequency);car.connect(env);
+    env.gain.setValueAtTime(0.82,t);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay*1.3);
+    car.start(t);car.stop(t+leadDecay*1.4);mod.start(t);mod.stop(t+leadDecay*1.4);
+  }else if(leadVoice==='VIBRASLAP'){
+    const car=actx.createOscillator();car.type='sine';car.frequency.value=freq;
+    const mod=actx.createOscillator();mod.type='sine';mod.frequency.value=freq*2.756;
+    const mg=actx.createGain();mg.gain.setValueAtTime(freq*2.5,t);mg.gain.exponentialRampToValueAtTime(freq*0.05,t+leadDecay*0.5);
+    mod.connect(mg);mg.connect(car.frequency);car.connect(env);
+    env.gain.setValueAtTime(0.75,t);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay*1.1);
+    car.start(t);car.stop(t+leadDecay*1.2);mod.start(t);mod.stop(t+leadDecay*1.2);
+  }else if(leadVoice==='THUMB PIANO'){
+    const f=[freq,centsShift(freq,12)];
+    f.forEach((fr,i)=>{
+      const o=actx.createOscillator();o.type='sine';o.frequency.value=fr;
+      const g=actx.createGain();g.gain.value=i===0?0.55:0.28;
+      o.connect(g);g.connect(env);o.start(t);o.stop(t+leadDecay+0.06);
+    });
+    env.gain.setValueAtTime(0.90,t);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay);
+  }else if(leadVoice==='GLASS HARM'){
+    [freq,centsShift(freq,7),centsShift(freq,19)].forEach((fr,i)=>{
+      const o=actx.createOscillator();o.type='sine';o.frequency.value=fr;
+      const g=actx.createGain();g.gain.value=[0.45,0.28,0.15][i];
+      o.connect(g);g.connect(env);o.start(t);o.stop(t+leadDecay+0.06);
+    });
+    env.gain.setValueAtTime(0.85,t);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay);
+  }else if(leadVoice==='KOTO PLUCK'){
+    const o=actx.createOscillator();o.type='sawtooth';o.frequency.value=freq;
+    const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq*2.2;bp.Q.value=4;
+    o.connect(bp);bp.connect(env);
+    env.gain.setValueAtTime(0.88,t);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay*0.7);
+    o.start(t);o.stop(t+leadDecay+0.04);
+  }else if(leadVoice==='PHASE ORGAN'){
+    const o1=actx.createOscillator();o1.type='sine';o1.frequency.value=freq;
+    const o2=actx.createOscillator();o2.type='sine';o2.frequency.value=centsShift(freq,6);
+    const o3=actx.createOscillator();o3.type='sine';o3.frequency.value=freq*2;
+    const g2=actx.createGain();g2.gain.value=0.45;const g3=actx.createGain();g3.gain.value=0.22;
+    o1.connect(env);o2.connect(g2);g2.connect(env);o3.connect(g3);g3.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.60,t+0.018);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay);
+    [o1,o2,o3].forEach(o=>{o.start(t);o.stop(t+leadDecay+0.05);});
+  }else if(leadVoice==='JUNO PLUCK'){
+    // Square + fast LP decay — Juno chorus-style pluck
+    const o=actx.createOscillator();o.type='square';o.frequency.value=freq;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.Q.value=2.5;
+    lp.frequency.setValueAtTime(Math.min(actx.sampleRate/2,freq*12),t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(200,freq*0.9),t+leadDecay*0.38);
+    const chorus1=actx.createOscillator();chorus1.type='square';chorus1.frequency.value=centsShift(freq,8);
+    const cg=actx.createGain();cg.gain.value=0.28;
+    o.connect(lp);chorus1.connect(cg);cg.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.75,t+0.004);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay);
+    o.start(t);o.stop(t+leadDecay+0.05);chorus1.start(t);chorus1.stop(t+leadDecay+0.05);
+  }else if(leadVoice==='ARP BLIP'){
+    // Short triangle blip through bandpass — ARP 2600 blip
+    const o=actx.createOscillator();o.type='triangle';o.frequency.value=freq;
+    const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq*1.8;bp.Q.value=3.5;
+    const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=freq*0.7;hp.Q.value=0.6;
+    o.connect(hp);hp.connect(bp);bp.connect(env);
+    env.gain.setValueAtTime(0.95,t);env.gain.exponentialRampToValueAtTime(0.001,t+0.08);
+    o.start(t);o.stop(t+0.12);
+  }else if(leadVoice==='PROPHET LEAD'){
+    // Sawtooth + slight detune, medium decay — Prophet-5 lead character
+    const o1=actx.createOscillator();o1.type='sawtooth';o1.frequency.value=freq;
+    const o2=actx.createOscillator();o2.type='sawtooth';o2.frequency.value=centsShift(freq,6);
+    const o2g=actx.createGain();o2g.gain.value=0.55;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.Q.value=3.0;
+    lp.frequency.setValueAtTime(Math.min(actx.sampleRate/2,freq*8),t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(300,freq*2.2),t+leadDecay*0.5);
+    o1.connect(lp);o2.connect(o2g);o2g.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.68,t+0.006);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay);
+    o1.start(t);o1.stop(t+leadDecay+0.05);o2.start(t);o2.stop(t+leadDecay+0.05);
+  }else if(leadVoice==='MINI LEAD'){
+    // Square wave, hard HP, nasal Minimoog lead
+    const o=actx.createOscillator();o.type='square';o.frequency.value=freq;
+    const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=freq*0.6;hp.Q.value=0.8;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(actx.sampleRate/2,freq*4.5);lp.Q.value=4.0;
+    o.connect(hp);hp.connect(lp);lp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.78,t+0.003);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay);
+    o.start(t);o.stop(t+leadDecay+0.05);
+  }else if(leadVoice==='SPACE CLAVE'){
+    const o=actx.createOscillator();o.type='sine';o.frequency.setValueAtTime(freq*2.0,t);o.frequency.exponentialRampToValueAtTime(freq,t+0.008);
+    const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq*1.5;bp.Q.value=6;
+    o.connect(bp);bp.connect(env);
+    env.gain.setValueAtTime(0.95,t);env.gain.exponentialRampToValueAtTime(0.001,t+0.06);
+    o.start(t);o.stop(t+0.10);
+  }else if(leadVoice==='CORAL SINE'){
+    const o=actx.createOscillator();o.type='sine';o.frequency.value=freq;o.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.80,t+0.010);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay*1.2);
+    o.start(t);o.stop(t+leadDecay*1.3);
+  }else if(leadVoice==='FLUTE STAB'){
+    const o=actx.createOscillator();o.type='triangle';o.frequency.value=freq;
+    const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=freq*0.85;hp.Q.value=0.5;
+    o.connect(hp);hp.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.70,t+0.005);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay*0.65);
+    o.start(t);o.stop(t+leadDecay+0.04);
+  }else{
+    const o=actx.createOscillator();o.type='sine';o.frequency.value=freq;o.connect(env);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(0.65,t+0.008);env.gain.exponentialRampToValueAtTime(0.001,t+leadDecay);
+    o.start(t);o.stop(t+leadDecay+0.05);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// SCHEDULER
+// ════════════════════════════════════════════════════════
+
+function scheduleStep(s,t,sd){
+  recordStepSnapshot(s);
+  if(s===0)onBarStart();
+
+  // ── SWING: delay odd steps by up to 1/3 of a step duration
+  const isOffBeat = s%2!==0;
+  const swingOffset = isOffBeat ? sd * swingAmount * 0.28 : 0;
+  const ts = t + swingOffset; // swung time for this step
+
+  const ap=0.05,dp=0.07;
+  const kPat=kickPattern,clPat=getClapPat(),hPat=getHatPat(),rPat=getRimPat(),shPat=getShakerPat(),cwPat=getCowPat();
+
+  function fireSlot(evts,fn){
+    if(!evts){if(Math.random()<ap*0.28)fn(ts+Math.random()*sd*0.38,0.07+Math.random()*0.09);return;}
+    evts.forEach(ev=>{
+      if(!ev)return;
+      const ig=ev.role==='ghost';
+      if(ig&&Math.random()>0.62)return;
+      if(Math.random()<dp*(ig?1.3:0.45))return;
+      // Syncopation bias: shift on-beat hits slightly late, pull off-beat hits early
+      const syncShift = (1-syncopationBias) * (isOffBeat?-0.08:0.10) * sd;
+      fn(ts+ev.offset*sd+syncShift, ev.vel);
+    });
+  }
+
+  if(drumsPlaying){
+    fireSlot(kPat[s], (tt,v)=>fireKick(tt,v));
+    fireSlot(clPat[s],(tt,v)=>fireClap(tt,v));
+    fireSlot(rPat[s], (tt,v)=>fireRim(tt,v));
+    fireSlot(hPat[s], (tt,v)=>fireHat(tt,v));
+    // Perc slot — uses current kit's percussion voice, shaped by shakerVelocityBias
+    if(shPat[s]) shPat[s].forEach(ev=>{
+      if(!ev)return;
+      const vel=ev.role==='ghost'
+        ? ev.vel*(0.3+shakerVelocityBias*0.4)
+        : ev.vel*(0.6+shakerVelocityBias*0.4);
+      kitPercFn(ts+ev.offset*sd, vel);
+    }); else if(Math.random()<ap*0.15) kitPercFn(ts+Math.random()*sd*0.3,0.06);
+    fireSlot(cwPat[s],(tt,v)=>fireCowbell(tt,v));
+  }
+  if(bassActive&&bassPlayingActive&&s<bassPattern.length&&bassPattern[s]!=null)playBass(ts,bassPattern[s]);
+  if(leadActive&&leadPlayingActive&&leadPattern[leadStepCounter]!=null)playLead(ts,leadPattern[leadStepCounter]);
+  leadStepCounter=(leadStepCounter+1)%LEAD_STEPS;
+}
+
+const LOOKAHEAD=0.24,SCHED_INTERVAL=26;
+function schedule(){
+  if(!isPlaying)return;
+  const sd=60/(BPM*4);
+  while(nextNoteTime<actx.currentTime+LOOKAHEAD){
+    scheduleStep(currentStep,nextNoteTime,sd);
+    currentStep=(currentStep+1)%timeSig;
+    nextNoteTime+=sd;
+  }
+  scheduleTimer=setTimeout(schedule,SCHED_INTERVAL);
+}
+function startPlay(){
+  if(actx.state==='suspended')actx.resume();
+  isPlaying=true;currentStep=0;nextNoteTime=actx.currentTime+0.06;leadStepCounter=0;
+  schedule();
+}
+
+// ════════════════════════════════════════════════════════
+// AUTONOMOUS EVOLUTION
+// ════════════════════════════════════════════════════════
+
+function evolveScale(){
+  if(lockActive){setTimeout(evolveScale,SCALE_CHANGE_MS);return;}
+  const sk=Object.keys(SCALES),rk=Object.keys(ROOTS);
+  const sK=pick(sk),rK=pick(rk);
+  currentScaleName=sK;currentIntervals=SCALES[sK];
+  currentRootHz=ROOTS[rK][0];currentRootName=rK;
+  microtuneOffset=pick([0,0,0,-12,12]);
+  clapDecay=0.10+rnd(0,0.20);rimDecay=0.04+rnd(0,0.06);
+  cowbellDecay=0.18+rnd(0,0.25);kickDecay808=0.45+rnd(0,0.20);
+  kickPattern=genKick808();bassPattern=genBass();
+  leadHarmonyBar=0;leadHarmonyPos=0;leadRootOffset=0;pickHarmMove();
+  leadPattern=genLead();
+  shiftPalette(65,135);
+  exitDoubleTime();
+  updateHUD();
+  setTimeout(evolveScale,SCALE_CHANGE_MS+rnd(-4000,4000));
+}
+function evolveMeter(){
+  if(lockActive){setTimeout(evolveMeter,METER_CHANGE_MS);return;}
+  const pool=currentMeterPool||STEP_POOL_MID;
+  const n=pick(pool);
+  timeSig=n;STEPS=n;LEAD_STEPS=n;
+  currentStep=currentStep%n;leadStepCounter=leadStepCounter%n;
+  phraseBar=0;
+  const bp=buildPool(currentRootHz,bassOctave,currentIntervals);
+  const nb=new Array(n).fill(null);
+  for(let i=0;i<n;i++)nb[i]=bassPattern[i%bassPattern.length];
+  if(bp.length>0)nb[n-1]=bp[0];
+  bassPattern=nb;
+  const lp=buildPool(currentRootHz,leadOctave,currentIntervals);
+  const nl=new Array(n).fill(null);
+  for(let i=0;i<n;i++)nl[i]=leadPattern[i%leadPattern.length];
+  if(lp.length>0)nl[n-1]=lp[0];
+  leadPattern=nl;
+  clapPattern=genClap();rimPattern=genRim();hatPattern=genHat();
+  shakerPattern=genShaker();cowbellPattern=genCowbell();kickPattern=genKick808();
+  leadHarmonyBar=0;leadHarmonyPos=0;leadRootOffset=0;pickHarmMove();
+  shiftPalette(45,95);
+  exitDoubleTime();
+  buildStepBar();updateHUD();
+  setTimeout(evolveMeter,METER_CHANGE_MS+rnd(-3000,3000));
+}
+function evolveVoices(){
+  if(lockActive){setTimeout(evolveVoices,VOICE_CHANGE_MS+rnd(-4000,4000));return;}
+  bassVoice=pick(BASS_VOICES);leadVoice=pick(LEAD_VOICES);
+  bassVoiceIdx=BASS_VOICES.indexOf(bassVoice);
+  leadVoiceIdx=LEAD_VOICES.indexOf(leadVoice);
+  bassDecay=rnd(0.24,0.52);leadDecay=rnd(0.16,0.45);
+  bassOctave=Math.random()<0.72?0:1;leadOctave=2+Math.floor(Math.random()*2);
+  // Cycle to a different kit — never the same one twice in a row
+  const prevKit=kitIdx;
+  do { kitIdx=Math.floor(Math.random()*KITS.length); } while(kitIdx===prevKit&&KITS.length>1);
+  applyKit();
+  shiftPalette(50,105);
+  updateVoiceBtn('bass');updateVoiceBtn('lead');
+  updateHUD();
+  setTimeout(evolveVoices,VOICE_CHANGE_MS+rnd(-4000,4000));
+}
+function evolvePatterns(){
+  function mutate(pat,pool){
+    if(!pat||!pool||pool.length===0)return pat;
+    const np=[...pat];const nm=1+Math.floor(Math.random()*3)+(rhythmChaos>0.5?1:0);
+    for(let m=0;m<nm;m++){const idx=Math.floor(Math.random()*np.length);if(Math.random()<0.30)np[idx]=null;else np[idx]=pool[Math.floor(Math.random()*pool.length)];}
+    return np;
+  }
+  const sr=semiShift(currentRootHz,leadRootOffset);
+  const flp=buildPool(sr,leadOctave,currentIntervals);
+  const fbp=buildPool(sr,bassOctave,currentIntervals).slice(0,Math.max(4,Math.floor(flp.length*0.52)));
+  bassPattern=mutate(bassPattern,fbp);leadPattern=mutate(leadPattern,flp);
+  setTimeout(evolvePatterns,PATTERN_MUTATE_MS+rnd(-1000,1000));
+}
+function evolveDrums(){
+  if(lockActive){setTimeout(evolveDrums,PATTERN_MUTATE_MS);return;}
+  const r=Math.random();
+  if(r<0.22)       kickPattern=genKick808();
+  else if(r<0.42)  clapPattern=genClap();
+  else if(r<0.58)  hatPattern=genHat();
+  else if(r<0.72)  rimPattern=genRim();
+  else if(r<0.82)  shakerPattern=genShaker();
+  else if(r<0.90)  cowbellPattern=genCowbell();
+  else{kickPattern=genKick808();clapPattern=genClap();rimPattern=genRim();hatPattern=genHat();shakerPattern=genShaker();cowbellPattern=genCowbell();}
+  if(Math.random()<0.32){
+    clapDecay=0.08+rnd(0,0.18);rimDecay=0.04+rnd(0,0.05);
+    hatDecay=0.020+rnd(0,0.025);shakerDecay=0.018+rnd(0,0.018);
+    cowbellDecay=0.14+rnd(0,0.22);
+  }
+  shiftPalette(35,85);
+  setTimeout(evolveDrums,PATTERN_MUTATE_MS*(0.5+Math.random()*0.9)+rnd(-400,400));
+}
+
+// ════════════════════════════════════════════════════════
+// STEP BAR
+// ════════════════════════════════════════════════════════
+
+const STEP_COLORS=['#00e5cc','#00d4b8','#00c4a5','#00b892','#22ddc0','#44ccaa','#66bbaa','#88ccbb','#00e5cc','#22ddc0','#44ccaa','#55bbaa','#00e5cc','#11ddc0','#33ccaa','#55bbaa'];
+let _lastActiveStep=-1,_lastFillActive=false;
+function buildStepBar(){
+  const bar=document.getElementById('step-bar');bar.innerHTML='';
+  for(let i=0;i<timeSig;i++){const d=document.createElement('div');d.className='step-pip';bar.appendChild(d);}
+  _lastActiveStep=-1;
+}
+
+// ════════════════════════════════════════════════════════
+// HUD
+// ════════════════════════════════════════════════════════
+
+let _elHline=null,_elVline=null,_xyRect=null;
+let _elHudFilter=null,_elHudSteps=null,_elStepBar=null;
+let _elHudScale=null,_elHudRoot=null,_elHudBass=null,_elHudLead=null,_elHud=null;
+function cacheDOMRefs(){
+  _elHudFilter=document.getElementById('hud-filter');
+  _elHudSteps=document.getElementById('hud-steps');
+  _elStepBar=document.getElementById('step-bar');
+  _elHudScale=document.getElementById('hud-scale');
+  _elHudRoot=document.getElementById('hud-root');
+  _elHudBass=document.getElementById('hud-bass');
+  _elHudLead=document.getElementById('hud-lead');
+  _elHud=document.getElementById('hud');
+  _elHline=document.getElementById('xy-hline');
+  _elVline=document.getElementById('xy-vline');
+  _xyRect=document.getElementById('xy').getBoundingClientRect();
+}
+
+// Voice cycle button flash timer
+let _vfBassTimer=null, _vfLeadTimer=null;
+function updateHUD(){
+  if(_elHudScale)_elHudScale.textContent=currentScaleName;
+  if(_elHudRoot) _elHudRoot.textContent=currentRootName;
+  if(_elHudSteps)_elHudSteps.textContent=timeSig+' ST';
+  if(_elHudBass) _elHudBass.textContent=bassVoice;
+  if(_elHudLead) _elHudLead.textContent=leadVoice;
+}
+let _lastFiltStr='',_lastStStr='';
+function updateHUDLive(){
+  const qx=xyX<0.5?'DEEP':'COSMIC';
+  const qy=xyY<0.5?'TIGHT':'OPEN';
+  const mLabel=(currentMeterPool===STEP_POOL_SIMPLE)?'SIMPLE':(currentMeterPool===STEP_POOL_MID)?'GROOVE':'POLY';
+  const fillLabel=activeFillPatterns?` · ${fillType.toUpperCase()}`:'';
+  const dtLabel=doubleTimeActive?' · 2X':'';
+  const harmLabels=leadHarmonyPhrase<=2?['HOME','TENS']:['HOME','DEPT','TENS','RESV'];
+  const harmLabel=` · ${harmLabels[leadHarmonyPos%harmLabels.length]}`;
+  const modeLabel=` · ${XY_MODES[xyMode].name}`;
+  const filtStr=`WAH · ${qx}/${qy} · ${mLabel}${dtLabel}${harmLabel}${modeLabel}${fillLabel}`;
+  const stStr=timeSig+' ST';
+  if(_elHudFilter&&filtStr!==_lastFiltStr){_elHudFilter.textContent=filtStr;_lastFiltStr=filtStr;}
+  if(_elHudSteps&&stStr!==_lastStStr){_elHudSteps.textContent=stStr;_lastStStr=stStr;}
+}
+function updateStepBar(){
+  const pips=_elStepBar.children;
+  const active=currentStep%timeSig;
+  const fillActive=activeFillPatterns!==null;
+  if(active===_lastActiveStep&&fillActive===_lastFillActive)return;
+  _lastActiveStep=active;_lastFillActive=fillActive;
+  for(let i=0;i<pips.length;i++){
+    if(i===active){pips[i].style.background=fillActive?'#ffb347':STEP_COLORS[i%STEP_COLORS.length];}
+    else{pips[i].style.background=fillActive&&i>=Math.max(0,STEPS-3)?'#0a2218':'#050c0a';}
+  }
+}
+let hudTimer=null;
+function showHUD(){
+  _elHud.classList.remove('hidden');clearTimeout(hudTimer);
+  hudTimer=setTimeout(()=>_elHud.classList.add('hidden'),HUD_HIDE_MS);
+}
+
+// ════════════════════════════════════════════════════════
+// VISUALIZER — teal/amber cosmic palette, hexagonal symmetry
+// ════════════════════════════════════════════════════════
+
+// ── BEAT PULSE SYSTEM — drum hits spawn pixel bursts on canvas
+// Each hit type has different radius, color bias, and decay
+let W=0,H=0,animFrame=null;
+let _canvas=null,_ctx=null;
+const beatPulses = []; // {x,y,r,maxR,col,alpha,type}
+
+function spawnBeatPulse(type, vel){
+  if(!_canvas) return;
+  // Position: kick always at XY cursor, others scatter slightly
+  const cx = xyX * W;
+  const cy = (1-xyY) * H;
+  const scatter = type==='kick' ? 0 : 30 + Math.random()*40;
+  const angle = Math.random()*Math.PI*2;
+  const x = cx + Math.cos(angle)*scatter;
+  const y = cy + Math.sin(angle)*scatter;
+  const colIdx = Math.floor(Math.random()*FIRE.length);
+  const col = type==='kick'  ? FIRE[0]
+             : type==='clap' ? FIRE[Math.floor(FIRE.length*0.6)]
+             : type==='hat'  ? FIRE[FIRE.length-1]
+             : FIRE[colIdx];
+  const maxR = type==='kick'  ? 55+vel*90
+              : type==='clap' ? 30+vel*55
+              : type==='hat'  ? 10+vel*20
+              :                 18+vel*30;
+  beatPulses.push({x,y,r:0,maxR,col,alpha:0.85*vel,type});
+  if(beatPulses.length>40) beatPulses.shift();
+}
+
+// Call these from fire functions — delayed to match audio
+function schedulePulse(type, vel, audioTime){
+  if(!actx) return;
+  const delayMs = Math.max(0,(audioTime - actx.currentTime)*1000);
+  setTimeout(()=>spawnBeatPulse(type,vel), delayMs);
+}
+let vizHue=175,vizHueTarget=175;
+const VIZ_LERP=0.032;
+let FIRE=buildPalette(vizHue);
+
+function buildPalette(hue){
+  const palette=[];
+  for(let i=0;i<8;i++){
+    const t=i/7;
+    const h=(hue+t*70)%360;
+    const s=92;
+    const l=24+t*46;
+    palette.push(hslToHex(h,s,l));
+  }
+  return palette;
+}
+function hslToHex(h,s,l){
+  s/=100;l/=100;
+  const a=s*Math.min(l,1-l);
+  const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))));}
+  return '#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function shiftPalette(minArc=60,maxArc=140){
+  const arc=rnd(minArc,maxArc);
+  vizHueTarget=(vizHueTarget+arc)%360;
+}
+let _lastBuiltHue=-999;
+function tickPalette(){
+  vizHueTarget=(vizHueTarget+0.12)%360;
+  let delta=vizHueTarget-vizHue;
+  if(delta>180)delta-=360;if(delta<-180)delta+=360;
+  if(Math.abs(delta)<0.05){vizHue=vizHueTarget;return;}
+  vizHue=(vizHue+delta*VIZ_LERP+360)%360;
+  if(Math.abs(vizHue-_lastBuiltHue)>0.5){FIRE=buildPalette(vizHue);_lastBuiltHue=vizHue;}
+}
+
+function getMirrorsInto(px,py,outX,outY){
+  const cx=W/2,cy=H/2,dx=px-cx,dy=py-cy;
+  const dist=Math.sqrt(dx*dx+dy*dy),base=Math.atan2(dy,dx);
+  const folds=timeSig;
+  for(let i=0;i<folds;i++){
+    const a=base+i*(Math.PI*2/folds),m=(i%2===0)?1:-1,fa=a*m;
+    outX[i]=cx+Math.cos(fa)*dist;outY[i]=cy+Math.sin(fa)*dist;
+  }
+  return folds;
+}
+function pxLine(ctx,x0,y0,x1,y1,col,alpha){
+  const dx=x1-x0,dy=y1-y0,d=Math.sqrt(dx*dx+dy*dy);if(d<1)return;
+  const steps=Math.max(2,Math.ceil(d/3));
+  ctx.fillStyle=col;ctx.globalAlpha=alpha;
+  for(let s=0;s<=steps;s++){const t=s/steps;ctx.fillRect(Math.round((x0+dx*t)/3)*3,Math.round((y0+dy*t)/3)*3,3,3);}
+  ctx.globalAlpha=1;
+}
+function pxDot(ctx,x,y,col,alpha,sz){
+  ctx.globalAlpha=alpha;ctx.fillStyle=col;const s=Math.max(3,Math.round(sz));
+  ctx.fillRect(Math.round(x/3)*3-s/2,Math.round(y/3)*3-s/2,s,s);ctx.globalAlpha=1;
+}
+function drawFrame(){
+  if(!_canvas){animFrame=requestAnimationFrame(drawFrame);return;}
+  const ctx=_ctx;
+  if(isPlaying){updateStepBar();updateHUDLive();}
+  tickPalette();
+
+  // Slow fade — long persistence gives comet orbit trails
+  ctx.fillStyle='rgba(2,4,8,0.18)';ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=0.004;ctx.fillStyle='#00e5cc';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+
+  const tLen=xyTrail.length;
+  const folds=Math.max(2,Math.min(timeSig,12));
+
+  // ── LAYER 1: ORBITAL TRAIL
+  // Trail draws as a continuous comet path with resonance lines
+  // connecting across the trail at timeSig-spaced intervals
+  if(tLen>1){
+    // For terrain normals: use frozenTrail when looping (preserves drag density),
+    // fall back to live xyTrail when actively dragging
+    const terrainSrc = (!xyActive && frozenTrail.length>3) ? frozenTrail : xyTrail;
+    const tSrcLen = terrainSrc.length;
+
+    for(let i=1;i<tLen;i++){
+      const p=xyTrail[i], prev=xyTrail[i-1];
+      const ratio=i/tLen;
+      const col=FIRE[Math.floor(ratio*FIRE.length)];
+      const a=ratio*0.55+0.05;
+      const px=p.x*W, py=(1-p.y)*H;
+      const ppx=prev.x*W, ppy=(1-prev.y)*H;
+      pxDot(ctx,px,py,col,a,ratio<0.6?3:5);
+      pxLine(ctx,ppx,ppy,px,py,col,a*0.65);
+
+      // ── TERRAIN NORMALS — perpendicular strokes every 3rd point, centered on trail
+      // Use a wider window (±4 points) for direction so loop playback
+      // gives the same normal as active dragging even when consecutive
+      // points are nearly identical.
+      // Every point while dragging (dense trail), every 3rd while looping
+      const skipRate = xyActive ? 1 : 3;
+      if(i%skipRate===0){
+        const ti = Math.floor((i/tLen)*tSrcLen);
+        const lookBack  = Math.max(0, ti-4);
+        const lookAhead = Math.min(tSrcLen-1, ti+4);
+        const pb=terrainSrc[lookBack], pf=terrainSrc[lookAhead];
+        const wdx=(pf.x-pb.x)*W, wdy=-(pf.y-pb.y)*H;
+        const wLen=Math.sqrt(wdx*wdx+wdy*wdy)||1;
+        const nx=-wdy/wLen, ny=wdx/wLen;
+        const elevation=1-p.y;
+        const halfLen=(10+elevation*45+(1-ratio)*25)*2;
+        const sc=FIRE[(Math.floor(ratio*FIRE.length)+1)%FIRE.length];
+
+        // Primary stroke at this point
+        pxLine(ctx,px+nx*halfLen,py+ny*halfLen,px-nx*halfLen,py-ny*halfLen,sc,0.55);
+
+        // Interpolated strokes between this point and next — count depends on mode
+        if(i<tLen-1){
+          const pn=xyTrail[i+1];
+          const npx=pn.x*W, npy=(1-pn.y)*H;
+          // Number of subdivisions: 1 while dragging (midpoint only), 3 while looping (¼, ½, ¾)
+          const subs = xyActive ? [0.5] : [0.25, 0.5, 0.75];
+          subs.forEach(frac=>{
+            const ix=px+(npx-px)*frac, iy=py+(npy-py)*frac;
+            const ie=1-(p.y+(pn.y-p.y)*frac);
+            const iHalf=(10+ie*45+(1-ratio)*25)*2;
+            pxLine(ctx,ix+nx*iHalf,iy+ny*iHalf,ix-nx*iHalf,iy-ny*iHalf,sc,0.45);
+          });
+        }
+      }
+
+      // Resonance chord: connect to point folds-steps back
+      if(ratio>0.40&&tLen>folds*2){
+        const oppIdx=Math.max(0,i-Math.floor(tLen/folds));
+        const op=xyTrail[oppIdx];
+        const rc=FIRE[(Math.floor(ratio*FIRE.length)+3)%FIRE.length];
+        pxLine(ctx,px,py,op.x*W,(1-op.y)*H,rc,a*0.18);
+      }
+    }
+
+    // ── LAYER 2: ORBITAL RINGS
+    // Faint concentric pixel rings emanate from XY position
+    // Count = timeSig, spacing = distance-from-center / folds
+    const hx=xyX*W, hy=(1-xyY)*H;
+    const distFromCenter=Math.hypot(hx-W/2,hy-H/2);
+    const ringSpacing=Math.max(20,distFromCenter/folds);
+    for(let ring=1;ring<=Math.min(folds,7);ring++){
+      const r=ringSpacing*ring;
+      const ringAlpha=0.035*(1-ring/folds);
+      const rc=FIRE[Math.floor((ring/folds)*FIRE.length)%FIRE.length];
+      const steps=Math.max(8,Math.floor(r*0.50));
+      ctx.globalAlpha=ringAlpha;ctx.fillStyle=rc;
+      for(let s=0;s<steps;s++){
+        const a=s/steps*Math.PI*2;
+        ctx.fillRect(Math.round((hx+Math.cos(a)*r)/3)*3,Math.round((hy+Math.sin(a)*r)/3)*3,3,3);
+      }
+      ctx.globalAlpha=1;
+    }
+
+    // ── LAYER 3: HEAD — bright cursor node with cross arms
+    const head=xyTrail[tLen-1];
+    const hpx=head.x*W, hpy=(1-head.y)*H;
+    const curColIdx=Math.floor((xyX*0.5+xyY*0.5)*FIRE.length)%FIRE.length;
+    const curCol=FIRE[curColIdx];
+    pxDot(ctx,hpx,hpy,'#ffffff',0.95,5);
+    pxDot(ctx,hpx,hpy,curCol,0.45,12);
+    const armLen=20;
+    pxLine(ctx,hpx-armLen,hpy,hpx+armLen,hpy,curCol,0.28);
+    pxLine(ctx,hpx,hpy-armLen,hpx,hpy+armLen,curCol,0.28);
+  }
+
+  // ── LAYER 4: BEAT PULSES
+  // Drum hits spawn expanding pixel rings — kick is large/low,
+  // clap is mid, hat is tiny scatter, perc varies
+  for(let i=beatPulses.length-1;i>=0;i--){
+    const p=beatPulses[i];
+    p.r+=p.maxR*0.11;
+    p.alpha*=0.80;
+    if(p.alpha<0.018||p.r>p.maxR){beatPulses.splice(i,1);continue;}
+    const steps=Math.max(8,Math.floor(p.r*0.85));
+    const dotSz=p.type==='kick'?4:3;
+    ctx.globalAlpha=p.alpha;ctx.fillStyle=p.col;
+    for(let s=0;s<steps;s++){
+      const a=s/steps*Math.PI*2;
+      ctx.fillRect(Math.round((p.x+Math.cos(a)*p.r)/3)*3,Math.round((p.y+Math.sin(a)*p.r)/3)*3,dotSz,dotSz);
+    }
+    // Kick gets a faint filled inner disk on early expansion
+    if(p.type==='kick'&&p.r<p.maxR*0.40){
+      ctx.globalAlpha=p.alpha*0.20;
+      const ri=p.r*0.45;
+      const si=Math.max(6,Math.floor(ri*0.80));
+      for(let s=0;s<si;s++){
+        const a=s/si*Math.PI*2;
+        ctx.fillRect(Math.round((p.x+Math.cos(a)*ri)/3)*3,Math.round((p.y+Math.sin(a)*ri)/3)*3,3,3);
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+
+  animFrame=requestAnimationFrame(drawFrame);
+}
+function resizeCanvas(){
+  _canvas=document.getElementById('xy');_ctx=_canvas.getContext('2d');
+  W=_canvas.offsetWidth;H=_canvas.offsetHeight;
+  _canvas.width=W;_canvas.height=H;
+  _xyRect=_canvas.getBoundingClientRect();xyTrail=[];
+}
+
+// ════════════════════════════════════════════════════════
+// TOUCH RIPPLE
+// ════════════════════════════════════════════════════════
+
+function spawnRipple(x,y){
+  const el=document.createElement('div');el.className='touch-ring';
+  el.style.left=x+'px';el.style.top=y+'px';el.style.width='48px';el.style.height='48px';
+  el.style.borderColor=FIRE[Math.floor(Math.random()*FIRE.length)];
+  document.getElementById('main').appendChild(el);
+  setTimeout(()=>el.remove(),650);
+}
+
+// ════════════════════════════════════════════════════════
+// KIT SYSTEM — 9 kits, cycled by top-left button
+// ════════════════════════════════════════════════════════
+
+let kitIdx = 0;
+
+// ── EXTRA PERC FIRE FUNCTIONS
+
+function fireTom(t,vel=1,freq=180){
+  const dec=0.18+vel*0.22;
+  const osc=actx.createOscillator();osc.type='sine';
+  osc.frequency.setValueAtTime(freq*2.2,t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40,freq*0.75),t+0.025);
+  const env=actx.createGain();
+  env.gain.setValueAtTime(0.001,t);env.gain.linearRampToValueAtTime(vel*0.88,t+0.003);
+  env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  osc.connect(env);env.connect(percHP);osc.start(t);osc.stop(t+dec+0.04);
+}
+
+function fireBongo(t,vel=1){
+  const dec=0.06+vel*0.08;
+  const car=actx.createOscillator();car.type='sine';car.frequency.value=420;
+  const mod=actx.createOscillator();mod.type='sine';mod.frequency.value=280;
+  const mg=actx.createGain();mg.gain.setValueAtTime(380,t);mg.gain.exponentialRampToValueAtTime(20,t+0.025);
+  mod.connect(mg);mg.connect(car.frequency);
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.95,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  car.connect(env);env.connect(percHP);car.start(t);car.stop(t+dec+0.02);mod.start(t);mod.stop(t+dec+0.02);
+}
+
+function fireConga(t,vel=1){
+  const dec=0.10+vel*0.14;
+  const car=actx.createOscillator();car.type='sine';car.frequency.value=220;
+  const mod=actx.createOscillator();mod.type='sine';mod.frequency.value=160;
+  const mg=actx.createGain();mg.gain.setValueAtTime(280,t);mg.gain.exponentialRampToValueAtTime(10,t+0.04);
+  mod.connect(mg);mg.connect(car.frequency);
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.90,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  car.connect(env);env.connect(percHP);car.start(t);car.stop(t+dec+0.03);mod.start(t);mod.stop(t+dec+0.03);
+}
+
+function fireClaves(t,vel=1){
+  const dec=0.04+vel*0.03;
+  const o1=actx.createOscillator();o1.type='sine';o1.frequency.value=2500;
+  const o2=actx.createOscillator();o2.type='sine';o2.frequency.value=3700;
+  const g2=actx.createGain();g2.gain.value=0.40;
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.90,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  o1.connect(env);o2.connect(g2);g2.connect(env);env.connect(percHP);
+  o1.start(t);o1.stop(t+dec+0.01);o2.start(t);o2.stop(t+dec+0.01);
+}
+
+function fireTambourine(t,vel=1){
+  const dec=0.06+vel*0.10;
+  const src=actx.createBufferSource();src.buffer=shakerNoiseBuf;
+  const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;hp.Q.value=0.8;
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.65,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  [3200,4100,5300].forEach(f=>{
+    const o=actx.createOscillator();o.type='sine';o.frequency.value=f;
+    const g=actx.createGain();g.gain.setValueAtTime(vel*0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+dec*0.7);
+    o.connect(g);g.connect(percHP);o.start(t);o.stop(t+dec+0.02);
+  });
+  src.connect(hp);hp.connect(env);env.connect(percHP);src.start(t);src.stop(t+dec+0.02);
+}
+
+function fireMaracas(t,vel=1){
+  const dec=0.022+vel*0.018;
+  const src=actx.createBufferSource();src.buffer=shakerNoiseBuf;
+  const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=4500;hp.Q.value=1.2;
+  const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;lp.Q.value=0.5;
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.55,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  src.connect(hp);hp.connect(lp);lp.connect(env);env.connect(percHP);src.start(t);src.stop(t+dec+0.01);
+}
+
+function fireCabasa(t,vel=1){
+  const dec=0.035+vel*0.025;
+  const src=actx.createBufferSource();src.buffer=snapNoiseBuf;
+  const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3800;bp.Q.value=0.6;
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.60,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  src.connect(bp);bp.connect(env);env.connect(percHP);src.start(t);src.stop(t+dec+0.01);
+}
+
+function fireWoodblock(t,vel=1){
+  const dec=0.05+vel*0.04;
+  const o=actx.createOscillator();o.type='square';o.frequency.value=800;
+  const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=4;
+  const env=actx.createGain();
+  env.gain.setValueAtTime(vel*0.85,t);env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  o.connect(bp);bp.connect(env);env.connect(percHP);o.start(t);o.stop(t+dec+0.02);
+}
+
+const KITS=[
+  // clapChar: { bodyFreq, bodyGain, hpFreq, lpFreq, decMult, snapGain, snapFall }
+  {name:'808 SNAP',   sym:'◉', kickDecMult:1.0, kickStart:180, kickEnd:42, percFn:fireShaker,               percLabel:'SHAKER',
+   clapChar:{bodyFreq:265, bodyGain:0.35, hpFreq:180,  lpFreq:9000, decMult:1.0, snapGain:0.90, snapFall:0.008}},
+  // DRY TOM — tight, woody snare snap, low body
+  {name:'DRY TOM',    sym:'○', kickDecMult:0.7, kickStart:160, kickEnd:50, percFn:(t,v)=>fireTom(t,v,200), percLabel:'TOM HI',
+   clapChar:{bodyFreq:180, bodyGain:0.55, hpFreq:120,  lpFreq:6000, decMult:0.7, snapGain:0.75, snapFall:0.005}},
+  // BONGO KIT — tight high crack, almost no body
+  {name:'BONGO KIT',  sym:'◎', kickDecMult:0.5, kickStart:200, kickEnd:55, percFn:fireBongo,               percLabel:'BONGO',
+   clapChar:{bodyFreq:380, bodyGain:0.18, hpFreq:400,  lpFreq:12000,decMult:0.5, snapGain:1.00, snapFall:0.004}},
+  // CONGA KIT — deeper slap, more body sustain
+  {name:'CONGA KIT',  sym:'◍', kickDecMult:0.8, kickStart:150, kickEnd:45, percFn:fireConga,               percLabel:'CONGA',
+   clapChar:{bodyFreq:200, bodyGain:0.65, hpFreq:100,  lpFreq:7000, decMult:1.3, snapGain:0.70, snapFall:0.012}},
+  // CLAVES — very short, bright, almost no noise, all body click
+  {name:'CLAVES',     sym:'╋', kickDecMult:0.55,kickStart:220, kickEnd:48, percFn:fireClaves,              percLabel:'CLAVES',
+   clapChar:{bodyFreq:500, bodyGain:0.80, hpFreq:600,  lpFreq:14000,decMult:0.35,snapGain:0.50, snapFall:0.003}},
+  // TAMBOURINE — long ringy decay, airy noise
+  {name:'TAMBOURINE', sym:'✦', kickDecMult:0.65,kickStart:170, kickEnd:44, percFn:fireTambourine,          percLabel:'TAMBO',
+   clapChar:{bodyFreq:220, bodyGain:0.28, hpFreq:250,  lpFreq:11000,decMult:1.6, snapGain:0.65, snapFall:0.010}},
+  // MARACAS — dry, papery, fast snap, no sustain
+  {name:'MARACAS',    sym:'∿', kickDecMult:1.2, kickStart:190, kickEnd:38, percFn:fireMaracas,             percLabel:'MARACAS',
+   clapChar:{bodyFreq:300, bodyGain:0.20, hpFreq:300,  lpFreq:8000, decMult:0.45,snapGain:0.85, snapFall:0.004}},
+  // CABASA — buzzy mid snare, bandpass coloured
+  {name:'CABASA',     sym:'⊕', kickDecMult:0.9, kickStart:165, kickEnd:46, percFn:fireCabasa,              percLabel:'CABASA',
+   clapChar:{bodyFreq:240, bodyGain:0.45, hpFreq:200,  lpFreq:5000, decMult:1.1, snapGain:0.80, snapFall:0.007}},
+  // WOODBLOCK — sharp high crack, very present, minimal body
+  {name:'WOODBLOCK',  sym:'▪', kickDecMult:0.45,kickStart:240, kickEnd:52, percFn:fireWoodblock,           percLabel:'W.BLOCK',
+   clapChar:{bodyFreq:450, bodyGain:0.22, hpFreq:500,  lpFreq:13000,decMult:0.40,snapGain:0.95, snapFall:0.003}},
+];
+
+let kitKickDecMult=1.0,kitKickStart=180,kitKickEnd=42;
+let kitPercFn=fireShaker;
+let kitClapChar={bodyFreq:265,bodyGain:0.35,hpFreq:180,lpFreq:9000,decMult:1.0,snapGain:0.90,snapFall:0.008};
+
+function fireKick(t,vel=1){
+  schedulePulse('kick', vel, t);
+  const dec=kickDecay808*kitKickDecMult*(0.3+vel*0.7);
+  const osc=actx.createOscillator();osc.type='sine';
+  osc.frequency.setValueAtTime(kitKickStart+vel*60,t);
+  osc.frequency.exponentialRampToValueAtTime(kitKickEnd,t+0.055);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(28,kitKickEnd*0.7),t+dec);
+  const env=actx.createGain();
+  env.gain.setValueAtTime(0.001,t);env.gain.linearRampToValueAtTime(vel*1.30,t+0.003);
+  env.gain.exponentialRampToValueAtTime(vel*0.40,t+0.080);
+  env.gain.exponentialRampToValueAtTime(0.001,t+dec);
+  const click=actx.createOscillator();click.type='triangle';
+  click.frequency.setValueAtTime(900,t);click.frequency.exponentialRampToValueAtTime(60,t+0.018);
+  const cEnv=actx.createGain();
+  cEnv.gain.setValueAtTime(vel*0.55,t);cEnv.gain.exponentialRampToValueAtTime(0.001,t+0.022);
+  osc.connect(env);env.connect(kickLP);
+  click.connect(cEnv);cEnv.connect(kickLP);
+  osc.start(t);osc.stop(t+dec+0.05);click.start(t);click.stop(t+0.030);
+}
+
+function applyKit(){
+  const k=KITS[kitIdx];
+  kitKickDecMult=k.kickDecMult;kitKickStart=k.kickStart;kitKickEnd=k.kickEnd;
+  kitPercFn=k.percFn;
+  kitClapChar=k.clapChar;
+  updateKitBtn();
+}
+function cycleKit(){
+  kitIdx=(kitIdx+1)%KITS.length;
+  applyKit();
+  const btn=document.getElementById('btn-kit');
+  if(btn){btn.classList.add('flash');setTimeout(()=>btn.classList.remove('flash'),320);}
+  showHUD();
+}
+function updateKitBtn(){
+  const k=KITS[kitIdx];
+  const symEl=document.getElementById('sym-kit');
+  const lblEl=document.getElementById('lbl-kit');
+  if(symEl)symEl.textContent=k.sym;
+  if(lblEl)lblEl.textContent=k.name;
+}
+function initKitBtn(){
+  applyKit();
+  const btn=document.getElementById('btn-kit');
+  if(!btn)return;
+  btn.addEventListener('click',e=>{e.stopPropagation();cycleKit();});
+  btn.addEventListener('touchstart',e=>e.stopPropagation(),{passive:false});
+  btn.addEventListener('touchend',e=>e.stopPropagation(),{passive:false});
+}
+
+// ════════════════════════════════════════════════════════
+// VOICE CYCLE BUTTONS
+// ════════════════════════════════════════════════════════
+
+// SVG polyline point strings representing each waveform type symbolically
+// 48×24 viewBox, mid Y=12
+const WAVE_SHAPES = {
+  // Sawtooth — ramp up, drop
+  SAW:  '0,20 16,4 16,20 32,4 32,20 48,4',
+  // Square — flat top/bottom
+  SQR:  '0,20 0,4 16,4 16,20 32,20 32,4 48,4 48,20',
+  // Triangle — zigzag
+  TRI:  '0,20 12,4 24,20 36,4 48,20',
+  // Sine — smooth wave
+  SIN:  '0,12 4,6 8,4 12,6 16,12 20,18 24,20 28,18 32,12 36,6 40,4 44,6 48,12',
+  // Pulse — narrow spike
+  PLS:  '0,20 10,20 10,4 14,4 14,20 34,20 34,4 38,4 38,20 48,20',
+  // FM bell — jagged decay
+  FM:   '0,12 3,3 6,14 9,6 12,15 16,10 20,13 24,11 28,12 32,12 40,12 48,12',
+  // Noise/complex — irregular
+  NOZ:  '0,12 4,5 8,16 10,8 14,14 18,6 22,15 26,10 30,16 34,7 38,13 42,9 48,12',
+  // Bandpass blip — humped
+  BLP:  '0,12 8,12 14,6 18,4 24,4 30,4 34,6 40,12 48,12',
+};
+
+// Map each voice name to a waveform shape key
+const VOICE_WAVE = {
+  // Bass
+  'WAH BASS':     'SAW',
+  'SITAR SUB':    'SAW',
+  'MOOG LAG':     'SAW',
+  'FILTER SAW':   'SAW',
+  'OB BRASS':     'SQR',
+  'MONO PULSE':   'PLS',
+  'RESONANT SUB': 'SIN',
+  'CLAVIBASS':    'TRI',
+  'RUBBER SOUL':  'TRI',
+  'DEEP TONE':    'SIN',
+  // Lead
+  'KOTO PLUCK':   'BLP',
+  'COS BELL':     'FM',
+  'JUNO PLUCK':   'SQR',
+  'ARP BLIP':     'BLP',
+  'PROPHET LEAD': 'SAW',
+  'MINI LEAD':    'SQR',
+  'PHASE ORGAN':  'SIN',
+  'CORAL SINE':   'SIN',
+  'FLUTE STAB':   'TRI',
+};
+
+let bassVoiceIdx = BASS_VOICES.indexOf(bassVoice);
+let leadVoiceIdx = LEAD_VOICES.indexOf(leadVoice);
+
+function updateVoiceBtn(type){
+  const isBass = type==='bass';
+  const voice  = isBass ? bassVoice : leadVoice;
+  const wave   = VOICE_WAVE[voice] || 'SIN';
+  const pts    = WAVE_SHAPES[wave];
+  const waveEl = document.getElementById('wave-'+type);
+  const lblEl  = document.getElementById('lbl-'+type);
+  if(waveEl) waveEl.setAttribute('points', pts);
+  if(lblEl)  lblEl.textContent = voice;
+}
+
+function flashVoiceBtn(type){
+  const btn = document.getElementById('btn-'+type);
+  if(!btn) return;
+  btn.classList.add('flash');
+  setTimeout(()=>btn.classList.remove('flash'), 320);
+}
+
+function cycleBassVoice(){
+  bassVoiceIdx = (bassVoiceIdx+1) % BASS_VOICES.length;
+  bassVoice = BASS_VOICES[bassVoiceIdx];
+  updateVoiceBtn('bass');
+  flashVoiceBtn('bass');
+  updateHUD();
+}
+
+function cycleLeadVoice(){
+  leadVoiceIdx = (leadVoiceIdx+1) % LEAD_VOICES.length;
+  leadVoice = LEAD_VOICES[leadVoiceIdx];
+  updateVoiceBtn('lead');
+  flashVoiceBtn('lead');
+  updateHUD();
+}
+
+function initVoiceBtns(){
+  bassVoiceIdx = BASS_VOICES.indexOf(bassVoice);
+  if(bassVoiceIdx<0) bassVoiceIdx=0;
+  leadVoiceIdx = LEAD_VOICES.indexOf(leadVoice);
+  if(leadVoiceIdx<0) leadVoiceIdx=0;
+  updateVoiceBtn('bass');
+  updateVoiceBtn('lead');
+  const bb = document.getElementById('btn-bass');
+  const bl = document.getElementById('btn-lead');
+  if(bb) bb.addEventListener('click', e=>{ e.stopPropagation(); cycleBassVoice(); });
+  if(bl) bl.addEventListener('click', e=>{ e.stopPropagation(); cycleLeadVoice(); });
+  // Prevent button taps from registering as XY gestures
+  [bb,bl].forEach(b=>{ if(!b) return;
+    b.addEventListener('touchstart', e=>e.stopPropagation(), {passive:false});
+    b.addEventListener('touchend',   e=>e.stopPropagation(), {passive:false});
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// LOCK SYSTEM
+// ════════════════════════════════════════════════════════
+
+let lockActive=false, lockBarCount=0, lockResolvingBar=false;
+let lockedKick=[],lockedClap=[],lockedRim=[],lockedHat=[],lockedShaker=[],lockedCowbell=[];
+let lockedBass=[],lockedLead=[];
+
+function engageLock(){
+  if(lockActive)return;
+  lockActive=true;lockBarCount=0;lockResolvingBar=false;
+  lockedKick=kickPattern.slice();lockedClap=clapPattern.slice();lockedRim=rimPattern.slice();
+  lockedHat=hatPattern.slice();lockedShaker=shakerPattern.slice();lockedCowbell=cowbellPattern.slice();
+  lockedBass=bassPattern.slice();lockedLead=leadPattern.slice();
+  const btn=document.getElementById('btn-lock');
+  if(btn){btn.classList.add('active');document.getElementById('lock-sym').textContent='⊗';document.getElementById('lock-lbl').textContent='LOCKED';}
+  showHUD();
+}
+
+function releaseLock(){
+  if(!lockActive)return;
+  lockActive=false;lockResolvingBar=false;
+  kickPattern=lockedKick.slice();clapPattern=lockedClap.slice();rimPattern=lockedRim.slice();
+  hatPattern=lockedHat.slice();shakerPattern=lockedShaker.slice();cowbellPattern=lockedCowbell.slice();
+  bassPattern=lockedBass.slice();leadPattern=lockedLead.slice();
+  const btn=document.getElementById('btn-lock');
+  if(btn){btn.classList.remove('active','resolving');document.getElementById('lock-sym').textContent='⊙';document.getElementById('lock-lbl').textContent='LOCK';}
+  showHUD();
+}
+
+function buildResolutionLead(){
+  const pool=buildPool(currentRootHz,leadOctave,currentIntervals);
+  const root=pool[0];
+  const p=new Array(LEAD_STEPS).fill(null);
+  p[0]=root;if(LEAD_STEPS>2)p[Math.floor(LEAD_STEPS/2)]=pool[Math.min(2,pool.length-1)];
+  p[LEAD_STEPS-1]=root;return p;
+}
+function buildResolutionBass(){
+  const pool=buildPool(currentRootHz,bassOctave,currentIntervals);
+  const root=pool[0];
+  const p=lockedBass.map(v=>v!==null?root:null);
+  p[0]=root;if(STEPS>1)p[STEPS-1]=root;return p;
+}
+
+function onLockBarStart(){
+  lockBarCount++;
+  const btn=document.getElementById('btn-lock');
+  if(lockBarCount%4===0){
+    lockResolvingBar=true;
+    leadPattern=buildResolutionLead();bassPattern=buildResolutionBass();
+    if(btn){btn.classList.add('resolving');document.getElementById('lock-lbl').textContent='RESOLVE';}
+  } else if(lockResolvingBar){
+    lockResolvingBar=false;
+    leadPattern=lockedLead.slice();bassPattern=lockedBass.slice();
+    if(btn){btn.classList.remove('resolving');document.getElementById('lock-lbl').textContent='LOCKED';}
+  } else {
+    kickPattern=lockedKick.slice();clapPattern=lockedClap.slice();rimPattern=lockedRim.slice();
+    hatPattern=lockedHat.slice();shakerPattern=lockedShaker.slice();cowbellPattern=lockedCowbell.slice();
+    bassPattern=lockedBass.slice();leadPattern=lockedLead.slice();
+  }
+}
+
+function initLockBtn(){
+  const btn=document.getElementById('btn-lock');if(!btn)return;
+  btn.addEventListener('click',e=>{e.stopPropagation();lockActive?releaseLock():engageLock();});
+  btn.addEventListener('touchstart',e=>e.stopPropagation(),{passive:false});
+  btn.addEventListener('touchend',e=>e.stopPropagation(),{passive:false});
+}
+
+// ════════════════════════════════════════════════════════
+const DOUBLETAP_MAX_MS = 400;
+const TAP_MAX_MOVE_PX  = 22;
+const TAP_MAX_DUR_MS   = 280;
+let tapDownTime=0,tapDownX=0,tapDownY=0;
+let lastTapTime=0;
+let modeBannerTimer=null;
+
+function recordStepSnapshot(s){
+  stepHistory.push({
+    kick:kickPattern[s]||null,
+    clap:clapPattern[s]||null,hat:hatPattern[s]||null,rim:rimPattern[s]||null,
+    shaker:shakerPattern[s]||null,cowbell:cowbellPattern[s]||null,
+    bassFreq:bassPattern[s]!=null?bassPattern[s]:null,
+    leadFreq:leadPattern[leadStepCounter]!=null?leadPattern[leadStepCounter]:null,
+  });
+  if(stepHistory.length>STEP_HISTORY_LEN)stepHistory.shift();
+}
+
+function updateQuadrantLabels(){
+  const m=XY_MODES[xyMode];
+  const ql=document.getElementById('ql-tl');
+  const qr=document.getElementById('ql-tr');
+  const qbl=document.getElementById('ql-bl');
+  const qbr=document.getElementById('ql-br');
+  if(ql) ql.querySelector('.q-desc').textContent=m.tl;
+  if(qr) qr.querySelector('.q-desc').textContent=m.tr;
+  if(qbl)qbl.querySelector('.q-desc').textContent=m.bl;
+  if(qbr)qbr.querySelector('.q-desc').textContent=m.br;
+}
+
+function showModeBanner(){
+  const m=XY_MODES[xyMode];
+  const banner=document.getElementById('mode-banner');
+  const nameEl=document.getElementById('mode-name');
+  const axesEl=document.getElementById('mode-axes');
+
+  nameEl.textContent=m.name;
+  axesEl.textContent='← '+m.axisX+' →  |  ↑ '+m.axisY+' ↓';
+  updateQuadrantLabels();
+
+  banner.classList.remove('fade-out');
+  banner.classList.add('visible');
+  clearTimeout(modeBannerTimer);
+  modeBannerTimer=setTimeout(()=>{
+    banner.classList.add('fade-out');
+    setTimeout(()=>banner.classList.remove('visible','fade-out'),600);
+  },1800);
+
+  // Flash step bar teal briefly
+  document.querySelectorAll('.step-pip').forEach(p=>p.classList.add('ritual-active'));
+  setTimeout(()=>document.querySelectorAll('.step-pip').forEach(p=>p.classList.remove('ritual-active')),320);
+  showHUD();
+}
+
+function cycleMode(){
+  // Save current loop and position to outgoing mode
+  modeLoops[xyMode]  = xyLoop.slice();
+  modeParams[xyMode].x = xyX;
+  modeParams[xyMode].y = xyY;
+
+  xyMode=(xyMode+1)%XY_MODES.length;
+
+  // Restore incoming mode's loop buffer and position
+  xyLoop = modeLoops[xyMode].length >= 3
+    ? modeLoops[xyMode].slice()
+    : [{x:modeParams[xyMode].x,y:modeParams[xyMode].y}]; // fallback single point
+  xyX = modeParams[xyMode].x;
+  xyY = modeParams[xyMode].y;
+
+  // Restart loop with new buffer
+  stopXYLoop();
+  applyXY();
+  startXYLoop();
+  showModeBanner();
+}
+
+function isTap(downTime,downX,downY,upX,upY){
+  return Date.now()-downTime<TAP_MAX_DUR_MS&&Math.hypot(upX-downX,upY-downY)<TAP_MAX_MOVE_PX;
+}
+function onTapDetected(){
+  const now=Date.now();
+  if(now-lastTapTime<DOUBLETAP_MAX_MS){
+    // Double tap — cycle mode
+    lastTapTime=0;
+    cycleMode();
+  } else {
+    lastTapTime=now;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// INPUT HANDLING
+// ════════════════════════════════════════════════════════
+
+function handleTouchStart(e){
+  e.preventDefault();
+  tapDownTime=Date.now();tapDownX=e.touches[0].clientX;tapDownY=e.touches[0].clientY;
+}
+function handleTouchMove(e){
+  e.preventDefault();const t=e.touches[0];
+  if(!xyActive){
+    if(Math.hypot(t.clientX-tapDownX,t.clientY-tapDownY)>TAP_MAX_MOVE_PX){
+      stopXYLoop();xyLoop=[];modeLoops[xyMode]=[];frozenTrail=[];xyActive=true;xyStillSince=Date.now();
+      handleMove(t.clientX,t.clientY);spawnRipple(t.clientX,t.clientY);showHUD();
+    }
+  }else handleMove(t.clientX,t.clientY);
+}
+function handleTouchEnd(e){
+  e.preventDefault();const ct=e.changedTouches[0];
+  if(xyActive){
+    xyActive=false;
+    if(getLoopExtent()<0.015)xyStillSince=Date.now()-DOUBLETIME_THRESH_MS-10;
+    modeLoops[xyMode]=xyLoop.slice();
+    if(xyTrail.length>3) frozenTrail=xyTrail.slice(); // snapshot dense drag trail
+    startXYLoop();
+  }else if(isTap(tapDownTime,tapDownX,tapDownY,ct.clientX,ct.clientY)){spawnRipple(tapDownX,tapDownY);onTapDetected();}
+}
+function handleMouseDown(e){tapDownTime=Date.now();tapDownX=e.clientX;tapDownY=e.clientY;}
+function handleMouseMove(e){
+  if(!xyActive){
+    if(Math.hypot(e.clientX-tapDownX,e.clientY-tapDownY)>TAP_MAX_MOVE_PX&&e.buttons){
+      stopXYLoop();xyLoop=[];modeLoops[xyMode]=[];frozenTrail=[];xyActive=true;xyStillSince=Date.now();
+      handleMove(e.clientX,e.clientY);spawnRipple(e.clientX,e.clientY);showHUD();
+    }
+  }else if(e.buttons)handleMove(e.clientX,e.clientY);
+}
+function handleMouseUp(e){
+  if(xyActive){
+    xyActive=false;
+    if(getLoopExtent()<0.015)xyStillSince=Date.now()-DOUBLETIME_THRESH_MS-10;
+    modeLoops[xyMode]=xyLoop.slice();
+    if(xyTrail.length>3) frozenTrail=xyTrail.slice();
+    startXYLoop();
+  }else if(isTap(tapDownTime,tapDownX,tapDownY,e.clientX,e.clientY)){spawnRipple(tapDownX,tapDownY);onTapDetected();}
+}
+function handleMove(cx,cy){
+  const rect=_xyRect||document.getElementById('xy').getBoundingClientRect();
+  xyX=clamp((cx-rect.left)/rect.width,0,1);
+  xyY=clamp(1-(cy-rect.top)/rect.height,0,1);
+  if(xyLoop.length===0||Math.hypot(xyX-xyLoop[xyLoop.length-1].x,xyY-xyLoop[xyLoop.length-1].y)>0.005){
+    xyLoop.push({x:xyX,y:xyY});if(xyLoop.length>200)xyLoop.shift();
+  }
+  xyTrail.push({x:xyX,y:xyY});if(xyTrail.length>TRAIL_MAX)xyTrail.shift();
+  applyXY();
+}
+
+// ════════════════════════════════════════════════════════
+// INIT SCREEN ANIMATION
+// ════════════════════════════════════════════════════════
+
+function drawInitNoise(){
+  const c=document.getElementById('init-canvas');if(!c)return;
+  const ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;
+  const PX=5,cols=['#00e5cc','#00c4a5','#009988','#ff6b35','#ffb347','#020408','#020408','#030610','#030610','#050e0a'];
+  for(let x=0;x<c.width;x+=PX)for(let y=0;y<c.height;y+=PX){
+    if(Math.random()<0.065){ctx.fillStyle=pick(cols);ctx.fillRect(x,y,PX,PX);}
+  }
+  setTimeout(drawInitNoise,200);
+}
+drawInitNoise();
+
+// ════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════
+
+document.querySelectorAll('.tempo-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tempo-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+document.getElementById('init-btn').addEventListener('click',()=>{
+  const activeBtn=document.querySelector('.tempo-btn.active');
+  if(activeBtn)BPM=parseInt(activeBtn.dataset.bpm,10);
+  document.getElementById('hud-bpm-center').textContent=BPM+' BPM';
+  initAudio();
+
+  currentScaleName='DORIAN';currentIntervals=SCALES['DORIAN'];
+  currentRootHz=ROOTS['G'][0];currentRootName='G';
+
+  kickPattern=genKick808();clapPattern=genClap();rimPattern=genRim();hatPattern=genHat();
+  shakerPattern=genShaker();cowbellPattern=genCowbell();
+  bassActive=true;bassPlayingActive=true;
+  leadActive=true;leadPlayingActive=true;
+  bassPattern=genBass();leadPattern=genLead();
+
+  document.getElementById('init').style.display='none';
+  document.getElementById('main').style.display='block';
+
+  cacheDOMRefs();resizeCanvas();
+  window.addEventListener('resize',resizeCanvas);
+  buildStepBar();updateHUD();
+  initVoiceBtns();
+  initKitBtn();
+  initLockBtn();
+  updateQuadrantLabels();
+
+  const xy=document.getElementById('xy');
+  xy.addEventListener('touchstart',handleTouchStart,{passive:false});
+  xy.addEventListener('touchmove',handleTouchMove,{passive:false});
+  xy.addEventListener('touchend',handleTouchEnd,{passive:false});
+  xy.addEventListener('mousedown',handleMouseDown);
+  xy.addEventListener('mousemove',handleMouseMove);
+  xy.addEventListener('mouseup',handleMouseUp);
+
+  // Start with a slow circular loop
+  xyLoop=[{x:0.35,y:0.55},{x:0.42,y:0.65},{x:0.52,y:0.68},{x:0.62,y:0.60},{x:0.65,y:0.50},{x:0.58,y:0.40},{x:0.48,y:0.38},{x:0.38,y:0.44},{x:0.35,y:0.55}];
+  xyX=0.50;xyY=0.55;
+  applyXY();startXYLoop();startPlay();drawFrame();showHUD();
+
+  setTimeout(evolveScale,SCALE_CHANGE_MS);
+  setTimeout(evolveMeter,METER_CHANGE_MS+3000);
+  setTimeout(evolveVoices,VOICE_CHANGE_MS+7000);
+  setTimeout(evolvePatterns,PATTERN_MUTATE_MS+1200);
+  setTimeout(evolveDrums,PATTERN_MUTATE_MS*0.7+2000);
+});
+</script>
+</body>
+</html>
