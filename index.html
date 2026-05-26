@@ -329,6 +329,7 @@ html,body{
   color:rgba(0,200,170,0.28);
   white-space:nowrap;
   text-align:center;
+  line-height:1.6;
 }
 
 /* ── BPM CENTER ── */
@@ -396,7 +397,7 @@ html,body{
   </button>
 
   <!-- Double tap instruction -->
-  <div id="dbl-tap-hint">double tap · next surface</div>
+  <div id="dbl-tap-hint">double tap<br>next control surface</div>
 
   <!-- BPM center top -->
   <div id="hud-bpm-center">98 BPM</div>
@@ -500,7 +501,7 @@ let leadActive = false, leadPlayingActive = false;
 // ── XY MODE SYSTEM
 // Double-tap cycles through 8 modes. Each mode remaps X/Y to different params.
 const XY_MODES = [
-  { name:'MASTER',
+  { name:'FOUNDATION',
     axisX:'lead vol · rim/hat density',
     axisY:'bass vol · clap · ghost · speed',
     tl:'dense clap · ghost heavy · fast evolve',
@@ -900,7 +901,7 @@ function applyXY(){
   // ── MODE DISPATCH
   switch(xyMode){
 
-    case 0: { // MASTER
+    case 0: { // FOUNDATION
       // X: lead volume · rim/hat density · microtune colour
       // Y: bass volume · clap density · ghost density · evolution speed
       const bVol=bassVolume*(0.55+xyY*0.65);
